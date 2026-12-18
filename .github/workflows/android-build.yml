@@ -1,0 +1,120 @@
+name: Android Build
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      # Segredos opcionais para o APK Release assinado (Settings > Secrets and variables > Actions).
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      # Envio pelo celular: se o projeto foi enviado como um arquivo .zip na raiz do
+      # repositório (qualquer nome, ex.: "CollapseBrowser (1).zip"), ele é extraído e os
+      # arquivos são gravados no repositório (uma única vez).
+      - name: Extrair projeto enviado como ZIP
+        run: |
+          shopt -s nullglob
+          zips=( *.zip )
+          if [ ${#zips[@]} -gt 0 ] && [ ! -f settings.gradle.kts ]; then
+            ZIP="${zips[0]}"
+            echo "ZIP encontrado: $ZIP — extraindo o projeto..."
+            rm -rf /tmp/project && mkdir -p /tmp/project
+            unzip -q -o "$ZIP" -d /tmp/project
+            SRC=$(dirname "$(find /tmp/project -name settings.gradle.kts -not -path '*/build/*' | head -n 1)")
+            if [ -z "$SRC" ] || [ "$SRC" = "." ]; then
+              echo "::error::O ZIP não contém o projeto (settings.gradle.kts não encontrado)."
+              exit 1
+            fi
+            # A pasta .github não é copiada: o GitHub não permite que o workflow altere workflows.
+            rm -rf "$SRC/.github"
+            cp -a "$SRC"/. ./
+            git rm -q -- "$ZIP"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Extrai o projeto Collapse Browser do ZIP"
+            git push
+          else
+            echo "Nenhum ZIP para extrair."
+          fi
+
+      - name: Verificar se o projeto está presente
+        id: check
+        run: |
+          if [ -f gradlew ] && [ -f settings.gradle.kts ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Projeto ainda não enviado (falta gradlew/settings.gradle.kts). Envie CollapseBrowser.zip."
+          fi
+
+      - name: Configurar Java 17
+        if: steps.check.outputs.present == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        if: steps.check.outputs.present == 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Configurar Gradle
+        if: steps.check.outputs.present == 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Permissão de execução do Gradle Wrapper
+        if: steps.check.outputs.present == 'true'
+        run: chmod +x gradlew
+
+      - name: Compilar APK de depuração
+        if: steps.check.outputs.present == 'true'
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Publicar APK de depuração
+        if: steps.check.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CollapseBrowser-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      # ---- Release assinado (só roda se os segredos existirem) ----
+      - name: Compilar APK Release assinado
+        if: steps.check.outputs.present == 'true' && env.ANDROID_KEYSTORE_BASE64 != ''
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export COLLAPSE_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          export COLLAPSE_KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          export COLLAPSE_KEY_ALIAS="$ANDROID_KEY_ALIAS"
+          export COLLAPSE_KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
+          ./gradlew assembleRelease --stacktrace
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Publicar APK Release
+        if: steps.check.outputs.present == 'true' && env.ANDROID_KEYSTORE_BASE64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: CollapseBrowser-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
