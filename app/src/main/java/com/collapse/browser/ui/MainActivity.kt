@@ -1,6 +1,8 @@
 package com.collapse.browser.ui
 
 import android.Manifest
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -14,6 +16,7 @@ import android.os.Bundle
 import android.os.Message
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -77,6 +80,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var pendingDownload: DownloadHelper.Request? = null
+    private var logoPulse: ObjectAnimator? = null
 
     private val fileChooserLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -111,9 +115,11 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         setupAddressBar()
         setupBottomBar()
         setupErrorView()
+        startLogoPulse()
         onBackPressedDispatcher.addCallback(this) { handleBack() }
 
-        restoreSession()
+        // Ao trocar entre modo claro e escuro o Android recria a tela: as abas são restauradas.
+        restoreSession(force = savedInstanceState != null)
         if (savedInstanceState == null) handleIntent(intent)
         if (tabManager.count == 0) tabManager.newTab(isPrivate = false)
         tabManager.current?.let { tabManager.loadPendingIfNeeded(it) }
@@ -147,6 +153,8 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
     }
 
     override fun onDestroy() {
+        logoPulse?.cancel()
+        logoPulse = null
         fileChooserCallback?.onReceiveValue(null)
         fileChooserCallback = null
         tabManager.destroy()
@@ -528,6 +536,17 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
 
     // ------------------------------------------------------------------ tela inicial
 
+    /** Brilho suave e contínuo do buraco negro na tela inicial. */
+    private fun startLogoPulse() {
+        logoPulse = ObjectAnimator.ofFloat(binding.home.homeLogo, View.ALPHA, 1f, 0.82f).apply {
+            duration = 2600
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+    }
+
     private fun seedDefaultShortcuts() {
         if (settings.shortcutsSeeded) return
         listOf(
@@ -619,13 +638,13 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         if (!binding.addressInput.hasFocus()) binding.addressInput.setText(tab.url)
         val secure = tab.url.isEmpty() || !tab.url.startsWith("http://", ignoreCase = true)
         binding.securityIcon.setImageResource(if (secure) R.drawable.ic_lock else R.drawable.ic_warning)
-        tint(binding.securityIcon, if (secure) R.color.cb_text_muted else R.color.cb_red)
+        tint(binding.securityIcon, if (secure) R.color.cb_text_muted else R.color.cb_accent)
         binding.securityIcon.contentDescription =
             getString(if (secure) R.string.security_secure else R.string.security_insecure)
 
         val bookmarked = UrlResolver.isHttpUrl(tab.url) && data.bookmarks.contains(tab.url)
         binding.bookmarkButton.setImageResource(if (bookmarked) R.drawable.ic_star else R.drawable.ic_star_border)
-        tint(binding.bookmarkButton, if (bookmarked) R.color.cb_red else R.color.cb_text_muted)
+        tint(binding.bookmarkButton, if (bookmarked) R.color.cb_accent else R.color.cb_text_muted)
 
         setEnabled(binding.backButton, !home || tab.homeOverPage || tabManager.count > 1)
         setEnabled(
@@ -670,11 +689,8 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
 
     // ------------------------------------------------------------------ sessão
 
+    /** Sempre salva as abas normais; a preferência "Restaurar abas" só vale ao abrir o app do zero. */
     private fun saveSession() {
-        if (!settings.restoreTabs) {
-            data.session.clear()
-            return
-        }
         val current = tabManager.current
         data.session.saveAll(
             tabManager.tabs
@@ -684,8 +700,8 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         )
     }
 
-    private fun restoreSession() {
-        if (!settings.restoreTabs) return
+    private fun restoreSession(force: Boolean) {
+        if (!force && !settings.restoreTabs) return
         val saved = data.session.all()
         saved.forEach { tabManager.newDeferredTab(it.url, it.title) }
         val selected = saved.indexOfFirst { it.time == 1L }

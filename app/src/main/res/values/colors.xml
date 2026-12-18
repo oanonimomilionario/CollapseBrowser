@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modo CLARO (o modo escuro fica em values-night/colors.xml) -->
 <resources>
-    <color name="cb_black">#050505</color>
-    <color name="cb_surface">#0E0E0E</color>
-    <color name="cb_surface_high">#151515</color>
-    <color name="cb_field">#111111</color>
-    <color name="cb_stroke">#232323</color>
-    <color name="cb_divider">#161616</color>
-    <color name="cb_text">#F2F2F2</color>
-    <color name="cb_text_muted">#8C8C8C</color>
-    <color name="cb_text_faint">#5A5A5A</color>
-    <color name="cb_red">#E5262E</color>
-    <color name="cb_red_dim">#3A0F12</color>
+    <color name="cb_bg">#F7F7F5</color>
+    <color name="cb_surface">#FFFFFF</color>
+    <color name="cb_surface_high">#EFEFEC</color>
+    <color name="cb_field">#EEEEEB</color>
+    <color name="cb_stroke">#DEDED9</color>
+    <color name="cb_divider">#E6E6E1</color>
+    <color name="cb_text">#111111</color>
+    <color name="cb_text_muted">#5C5C5A</color>
+    <color name="cb_text_faint">#9A9A96</color>
+    <color name="cb_accent">#EC5A0B</color>
+    <color name="cb_accent_dim">#FFE7D8</color>
     <color name="cb_white">#FFFFFF</color>
     <color name="cb_transparent">#00000000</color>
 </resources>

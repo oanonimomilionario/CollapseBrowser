@@ -4,7 +4,7 @@
     android:id="@+id/browserRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cb_black">
+    android:background="@color/cb_bg">
 
     <LinearLayout
         android:id="@+id/mainColumn"
@@ -22,18 +22,29 @@
             android:paddingStart="@dimen/cb_screen_padding"
             android:paddingEnd="@dimen/cb_screen_padding">
 
-            <View
-                android:layout_width="8dp"
-                android:layout_height="8dp"
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="20dp"
                 android:layout_marginEnd="10dp"
-                android:background="@drawable/bg_dot" />
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/logo_mark" />
 
             <TextView
                 android:id="@+id/brandText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/brand"
+                android:contentDescription="@string/brand"
+                android:text="@string/brand_word"
                 android:textAppearance="@style/TextAppearance.Collapse.Brand" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:importantForAccessibility="no"
+                android:text="@string/brand_sub"
+                android:textAppearance="@style/TextAppearance.Collapse.BrandSub" />
 
             <TextView
                 android:id="@+id/privateBadge"
@@ -46,7 +57,7 @@
                 android:paddingEnd="6dp"
                 android:paddingBottom="2dp"
                 android:text="@string/private_badge"
-                android:textColor="@color/cb_red"
+                android:textColor="@color/cb_accent"
                 android:textSize="9sp"
                 android:letterSpacing="0.2"
                 android:visibility="gone" />
@@ -109,7 +120,7 @@
             android:indeterminate="false"
             android:max="100"
             android:visibility="invisible"
-            app:indicatorColor="@color/cb_red"
+            app:indicatorColor="@color/cb_accent"
             app:trackColor="@color/cb_transparent"
             app:trackThickness="2dp" />
 
@@ -143,7 +154,7 @@
             android:id="@+id/bottomBar"
             android:layout_width="match_parent"
             android:layout_height="@dimen/cb_bar_height"
-            android:background="@color/cb_black"
+            android:background="@color/cb_bg"
             android:orientation="horizontal">
 
             <ImageButton
@@ -204,6 +215,6 @@
         android:id="@+id/fullscreenContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/cb_black"
+        android:background="@android:color/black"
         android:visibility="gone" />
 </FrameLayout>

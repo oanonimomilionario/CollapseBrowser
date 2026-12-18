@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Collapse" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/cb_red</item>
+    <style name="Theme.Collapse" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cb_accent</item>
         <item name="colorOnPrimary">@color/cb_white</item>
-        <item name="colorPrimaryContainer">@color/cb_red_dim</item>
+        <item name="colorPrimaryContainer">@color/cb_accent_dim</item>
         <item name="colorOnPrimaryContainer">@color/cb_text</item>
-        <item name="colorSecondary">@color/cb_red</item>
+        <item name="colorSecondary">@color/cb_accent</item>
         <item name="colorOnSecondary">@color/cb_white</item>
         <item name="colorSecondaryContainer">@color/cb_surface_high</item>
         <item name="colorOnSecondaryContainer">@color/cb_text</item>
@@ -18,15 +18,15 @@
         <item name="colorSurfaceContainerHighest">@color/cb_surface_high</item>
         <item name="colorOutline">@color/cb_stroke</item>
         <item name="colorOutlineVariant">@color/cb_divider</item>
-        <item name="android:colorBackground">@color/cb_black</item>
-        <item name="android:windowBackground">@color/cb_black</item>
+        <item name="android:colorBackground">@color/cb_bg</item>
+        <item name="android:windowBackground">@color/cb_bg</item>
         <item name="android:textColorPrimary">@color/cb_text</item>
         <item name="android:textColorSecondary">@color/cb_text_muted</item>
         <item name="android:textColorHint">@color/cb_text_faint</item>
         <item name="android:statusBarColor">@color/cb_transparent</item>
         <item name="android:navigationBarColor">@color/cb_transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightStatusBar">@bool/cb_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/cb_light_bars</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Collapse.BottomSheet</item>
     </style>
 
@@ -41,10 +41,17 @@
 
     <!-- Tipografia -->
     <style name="TextAppearance.Collapse.Brand" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:letterSpacing">0.22</item>
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.32</item>
         <item name="android:textColor">@color/cb_text</item>
+    </style>
+
+    <style name="TextAppearance.Collapse.BrandSub" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">9sp</item>
+        <item name="android:letterSpacing">0.55</item>
+        <item name="android:textColor">@color/cb_accent</item>
     </style>
 
     <style name="TextAppearance.Collapse.Section" parent="TextAppearance.Material3.LabelSmall">
@@ -74,7 +81,7 @@
     </style>
 
     <style name="Widget.Collapse.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxStrokeColor">@color/cb_red</item>
-        <item name="hintTextColor">@color/cb_red</item>
+        <item name="boxStrokeColor">@color/cb_accent</item>
+        <item name="hintTextColor">@color/cb_accent</item>
     </style>
 </resources>

@@ -140,7 +140,7 @@
     <string name="settings_homepage_hint">Deixe vazio para usar a tela inicial</string>
     <string name="settings_engine">Mecanismo de pesquisa padrão</string>
     <string name="settings_dark">Tema escuro nas páginas</string>
-    <string name="settings_dark_sub">O app é sempre escuro. Isto também escurece sites que não têm modo escuro próprio.</string>
+    <string name="settings_dark_sub">Quando o celular está no modo escuro, escurece também os sites que não têm modo escuro próprio.</string>
     <string name="settings_js">JavaScript</string>
     <string name="settings_js_sub">Necessário para a maioria dos sites e aplicações web</string>
     <string name="settings_third_party">Bloquear cookies de terceiros</string>

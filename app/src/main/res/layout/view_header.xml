@@ -12,17 +12,28 @@
         android:paddingStart="@dimen/cb_screen_padding"
         android:paddingEnd="@dimen/cb_screen_padding">
 
-        <View
-            android:layout_width="8dp"
-            android:layout_height="8dp"
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="20dp"
             android:layout_marginEnd="10dp"
-            android:background="@drawable/bg_dot" />
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/logo_mark" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/brand"
+            android:contentDescription="@string/brand"
+            android:text="@string/brand_word"
             android:textAppearance="@style/TextAppearance.Collapse.Brand" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:importantForAccessibility="no"
+            android:text="@string/brand_sub"
+            android:textAppearance="@style/TextAppearance.Collapse.BrandSub" />
     </LinearLayout>
 
     <LinearLayout

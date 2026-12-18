@@ -51,7 +51,7 @@ class RowAdapter(
         b.rowSubtitle.visibility = if (item.subtitle.isEmpty()) View.GONE else View.VISIBLE
         b.avatar.text = item.avatar
         b.avatar.setTextColor(
-            ContextCompat.getColor(context, if (item.accent) R.color.cb_red else R.color.cb_text)
+            ContextCompat.getColor(context, if (item.accent) R.color.cb_accent else R.color.cb_text)
         )
         b.activeIndicator.visibility = if (item.active) View.VISIBLE else View.INVISIBLE
         b.rowAction.visibility = if (item.showAction && onAction != null) View.VISIBLE else View.GONE

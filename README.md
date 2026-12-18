@@ -1,6 +1,6 @@
 # COLLAPSE BROWSER
 
-Navegador Android nativo (Kotlin + Android System WebView), com identidade visual própria — preto `#050505`, cinza-escuro, branco e detalhes em vermelho — e uma área **Meus apps** preparada para receber suas aplicações web pessoais.
+Navegador Android nativo (Kotlin + Android System WebView), com identidade visual própria — buraco negro com disco de acreção laranja, tipografia espaçada e tema que acompanha o celular (escuro `#050505` ou claro com letras pretas) — e uma área **Meus apps** preparada para receber suas aplicações web pessoais.
 
 ## Funcionalidades
 
@@ -89,7 +89,7 @@ O GitHub pelo navegador do celular não envia pastas, só arquivos soltos. Por i
 5. Ao terminar (✓ verde), abra a execução e baixe **CollapseBrowser-debug-apk** em *Artifacts*. É um .zip com o APK dentro.
 6. No Android, abra o APK e permita "instalar apps desconhecidos" para o navegador/gerenciador de arquivos quando for pedido.
 
-Depois disso, qualquer alteração enviada para a `main` gera um APK novo. Você também pode rodar manualmente em *Actions → Android Build → Run workflow*.
+Depois disso, qualquer alteração enviada para a `main` gera um APK novo. Para atualizar o projeto inteiro pelo celular, basta enviar um novo ZIP: ele substitui todos os arquivos (menos a pasta `.github`). Você também pode rodar manualmente em *Actions → Android Build → Run workflow*.
 
 ### Opção B — git no celular
 
