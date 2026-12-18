@@ -66,14 +66,14 @@ class TabCardAdapter(
 
         b.tabCard.strokeWidth = ((if (active) 3 else 1) * density).toInt()
         b.tabCard.strokeColor = ContextCompat.getColor(
-            context, if (active) R.color.cb_lime else R.color.cb_stroke
+            context, if (active) R.color.cb_highlight else R.color.cb_stroke
         )
 
-        b.tabPin.setBackgroundResource(if (tab.pinned) R.drawable.bg_chip_button_lime else R.drawable.bg_chip_button)
+        b.tabPin.setBackgroundResource(if (tab.pinned) R.drawable.bg_chip_button_highlight else R.drawable.bg_chip_button)
         ImageViewCompat.setImageTintList(
             b.tabPin,
             ColorStateList.valueOf(
-                ContextCompat.getColor(context, if (tab.pinned) R.color.cb_on_lime else R.color.fixed_white)
+                ContextCompat.getColor(context, if (tab.pinned) R.color.cb_on_highlight else R.color.fixed_white)
             )
         )
         b.tabPin.contentDescription = context.getString(if (tab.pinned) R.string.tab_unpin else R.string.tab_pin)

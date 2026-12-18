@@ -34,7 +34,6 @@ import android.view.ViewGroup
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
@@ -344,6 +343,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
                 showCurrentTab()
             }
             "apps" -> startActivity(Intent(this, AppsActivity::class.java))
+            "quadro" -> openApp(WebAppRegistry.QUADRO_ID)
             "history" -> startActivity(LinkListActivity.intent(this, LinkListActivity.MODE_HISTORY))
             "bookmarks" -> startActivity(LinkListActivity.intent(this, LinkListActivity.MODE_BOOKMARKS))
             "downloads" -> startActivity(Intent(this, DownloadsActivity::class.java))
@@ -640,8 +640,8 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
             item.tileIconImage.setImageResource(icon)
             item.tileText.setText(label)
             if (highlight) {
-                item.tileIconBox.setBackgroundResource(R.drawable.bg_icon_tile_lime)
-                tint(item.tileIconImage, R.color.cb_on_lime)
+                item.tileIconBox.setBackgroundResource(R.drawable.bg_icon_tile_highlight)
+                tint(item.tileIconImage, R.color.cb_on_highlight)
             }
             item.root.setOnClickListener {
                 dialog.dismiss()
@@ -735,7 +735,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
     /** O planeta explodido da tela inicial "respira" e balança devagar. */
     private fun startHomePlanetFloat() {
         val planet = binding.home.homePlanet
-        val breathe = ValueAnimator.ofFloat(0.9f, 1.06f).apply {
+        val breathe = ValueAnimator.ofFloat(0.97f, 1.1f).apply {
             duration = 3200
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.REVERSE
@@ -763,7 +763,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         return action != Intent.ACTION_VIEW && action != Intent.ACTION_WEB_SEARCH && action != ACTION_OPEN_URL
     }
 
-    /** Planetinha fofo aparece, treme, colapsa e o planeta explodido voa para o lado do título. */
+    /** A Terra aparece, treme, racha, explode e o planeta explodido voa para o lado do logotipo. */
     private fun playIntro() {
         val overlay = binding.introOverlay
         val planet = binding.introPlanet
@@ -795,13 +795,14 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
                 duration = 460
                 startDelay = 220
             }
+            // 0–30%: a Terra racha com fogo laranja; 30–100%: os pedaços se separam
             val explode = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 720
-                interpolator = DecelerateInterpolator(1.4f)
+                duration = 1250
+                interpolator = AccelerateDecelerateInterpolator()
                 addUpdateListener {
                     val v = it.animatedValue as Float
                     planet.explosion = v
-                    planet.shockwave = (v * 1.25f).coerceAtMost(1f)
+                    planet.shockwave = ((v - 0.3f) / 0.7f * 1.25f).coerceIn(0f, 1f)
                 }
             }
             introAnimator = AnimatorSet().apply {
@@ -873,7 +874,9 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         )
 
         val appList = apps.all()
-        appsAdapter.submit(appList.map { TileItem(it.id, it.name, UrlResolver.avatarLetter(it.name, it.url)) })
+        appsAdapter.submit(appList.map {
+            TileItem(it.id, it.name, UrlResolver.avatarLetter(it.name, it.url), icon = apps.iconFor(it))
+        })
         home.appsList.isVisible = appList.isNotEmpty()
         home.appsEmpty.isVisible = appList.isEmpty()
 

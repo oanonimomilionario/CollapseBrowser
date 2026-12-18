@@ -30,21 +30,14 @@
                 android:importantForAccessibility="no"
                 app:planetExplosion="1" />
 
-            <TextView
-                android:id="@+id/brandText"
+            <ImageView
+                android:id="@+id/brandLogo"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="30dp"
+                android:adjustViewBounds="true"
                 android:contentDescription="@string/brand"
-                android:text="@string/brand_word"
-                android:textAppearance="@style/TextAppearance.Collapse.Brand" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:importantForAccessibility="no"
-                android:text="@string/brand_sub"
-                android:textAppearance="@style/TextAppearance.Collapse.BrandSub" />
+                android:scaleType="fitCenter"
+                android:src="@drawable/logo_wordmark" />
 
             <Space
                 android:layout_width="0dp"
@@ -137,7 +130,7 @@
             android:indeterminate="false"
             android:max="100"
             android:visibility="invisible"
-            app:indicatorColor="@color/cb_lime"
+            app:indicatorColor="@color/cb_highlight"
             app:trackColor="@color/cb_transparent"
             app:trackCornerRadius="2dp"
             app:trackThickness="3dp" />
@@ -327,9 +320,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:backgroundTint="@color/cb_lime"
+                    android:backgroundTint="@color/cb_highlight"
                     android:text="@string/tabs_new"
-                    android:textColor="@color/cb_on_lime" />
+                    android:textColor="@color/cb_on_highlight" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
@@ -356,33 +349,15 @@
             android:layout_gravity="center"
             android:importantForAccessibility="no" />
 
-        <LinearLayout
+        <ImageView
             android:id="@+id/introTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="280dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal|bottom"
-            android:layout_marginBottom="120dp"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-light"
-                android:letterSpacing="0.38"
-                android:text="@string/brand_word"
-                android:textColor="@color/cb_text"
-                android:textSize="28sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:letterSpacing="0.7"
-                android:text="@string/brand_sub"
-                android:textColor="@color/cb_brand_sub"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:layout_marginBottom="110dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/brand"
+            android:src="@drawable/logo_wordmark" />
     </FrameLayout>
 
     <!-- Vídeos em tela cheia -->

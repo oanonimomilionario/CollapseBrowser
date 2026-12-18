@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modo CLARO: branco, roxo e verde-limão (o modo escuro fica em values-night/colors.xml) -->
+<!-- Modo CLARO: branco, preto e laranja (o modo escuro fica em values-night/colors.xml) -->
 <resources>
     <color name="cb_bg">#FFFFFF</color>
     <color name="cb_surface">#FFFFFF</color>
-    <color name="cb_surface_high">#F5F2FF</color>
-    <color name="cb_field">#F3F0FA</color>
-    <color name="cb_stroke">#E6E0F5</color>
-    <color name="cb_divider">#EFEBF8</color>
-    <color name="cb_text">#1A1033</color>
-    <color name="cb_text_muted">#625A80</color>
-    <color name="cb_text_faint">#A39DBF</color>
-    <color name="cb_accent">#7C3AED</color>
-    <color name="cb_accent_dim">#EEE7FF</color>
-    <color name="cb_lime">#84CC16</color>
-    <color name="cb_on_lime">#1A1033</color>
-    <color name="cb_brand_sub">#7C3AED</color>
+    <color name="cb_surface_high">#F4F4F5</color>
+    <color name="cb_field">#F2F2F3</color>
+    <color name="cb_stroke">#E4E4E7</color>
+    <color name="cb_divider">#EEEEF0</color>
+    <color name="cb_text">#111111</color>
+    <color name="cb_text_muted">#5F5F66</color>
+    <color name="cb_text_faint">#A1A1AA</color>
+    <color name="cb_accent">#EA5A00</color>
+    <color name="cb_accent_dim">#FFEADB</color>
+    <!-- Destaque principal (dock selecionado, botões, barra de carregamento) -->
+    <color name="cb_highlight">#FF6B00</color>
+    <color name="cb_on_highlight">#FFFFFF</color>
+    <color name="cb_brand_sub">#FF6B00</color>
     <color name="cb_dock">#FFFFFF</color>
     <color name="cb_scrim">#D9FFFFFF</color>
     <color name="cb_white">#FFFFFF</color>

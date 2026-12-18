@@ -210,7 +210,7 @@
     <string name="settings_clear_cookies_confirm">Apagar todos os cookies? Você sairá das contas conectadas nos sites.</string>
     <string name="settings_cookies_cleared">Cookies apagados</string>
     <string name="settings_clear_cache">Limpar cache e dados de sites</string>
-    <string name="settings_clear_cache_confirm">Apagar o cache e os dados armazenados pelos sites (armazenamento local, bancos de dados)?</string>
+    <string name="settings_clear_cache_confirm">Apagar o cache e os dados armazenados pelos sites (armazenamento local, bancos de dados)? Isso também apaga os quadros salvos no Quadro Infinito.</string>
     <string name="settings_cache_cleared">Cache e dados de sites apagados</string>
     <string name="settings_downloads">Gerenciar downloads</string>
     <string name="settings_default_browser">Definir como navegador padrão</string>
@@ -232,5 +232,5 @@ Câmera, microfone e localização: quando um site pede, o Collapse pergunta ant
 
 Segurança: erros de certificado SSL nunca são ignorados, conteúdo misto é bloqueado e a Navegação Segura do WebView fica ativa.
 
-Atalhos internos: digite collapse://home, collapse://apps, collapse://history, collapse://bookmarks, collapse://downloads ou collapse://settings na barra de endereço.</string>
+Atalhos internos: digite collapse://home, collapse://apps, collapse://quadro, collapse://history, collapse://bookmarks, collapse://downloads ou collapse://settings na barra de endereço.</string>
 </resources>

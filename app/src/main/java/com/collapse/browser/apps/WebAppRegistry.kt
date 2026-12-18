@@ -30,6 +30,12 @@ class WebAppRegistry(context: Context) {
 
     fun all(): List<WebApp> = builtIn() + userApps()
 
+    /** Ícone próprio dos apps embutidos (0 = usar a letra inicial). */
+    fun iconFor(app: WebApp): Int = when (app.id) {
+        QUADRO_ID -> com.collapse.browser.R.drawable.ic_app_quadro
+        else -> 0
+    }
+
     fun builtIn(): List<WebApp> {
         val raw = try {
             appContext.assets.open(ASSET_FILE).bufferedReader().use { it.readText() }
@@ -96,8 +102,9 @@ class WebAppRegistry(context: Context) {
             )
         }
 
-    private companion object {
+    companion object {
         const val ASSET_FILE = "webapps.json"
+        const val QUADRO_ID = "quadro-infinito"
         const val KEY_USER_APPS = "user_apps"
     }
 }

@@ -20,20 +20,13 @@
             android:importantForAccessibility="no"
             app:planetExplosion="1" />
 
-        <TextView
+        <ImageView
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="28dp"
+            android:adjustViewBounds="true"
             android:contentDescription="@string/brand"
-            android:text="@string/brand_word"
-            android:textAppearance="@style/TextAppearance.Collapse.Brand" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:importantForAccessibility="no"
-            android:text="@string/brand_sub"
-            android:textAppearance="@style/TextAppearance.Collapse.BrandSub" />
+            android:scaleType="fitCenter"
+            android:src="@drawable/logo_wordmark" />
     </LinearLayout>
 
     <LinearLayout

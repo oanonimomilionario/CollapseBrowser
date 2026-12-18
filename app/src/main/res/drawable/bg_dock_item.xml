@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Item do dock: fundo verde-limão quando selecionado, ondulação ao tocar -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="#337C3AED">
+    android:color="#33FF6B00">
     <item>
         <selector>
             <item android:state_selected="true">
                 <shape android:shape="rectangle">
-                    <solid android:color="@color/cb_lime" />
+                    <solid android:color="@color/cb_highlight" />
                     <corners android:radius="20dp" />
                 </shape>
             </item>

@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modo ESCURO: roxo profundo, verde-limão e branco -->
+<!-- Modo ESCURO: preto, branco e laranja -->
 <resources>
-    <color name="cb_bg">#0E0A1C</color>
-    <color name="cb_surface">#151026</color>
-    <color name="cb_surface_high">#1E1736</color>
-    <color name="cb_field">#19132E</color>
-    <color name="cb_stroke">#2D2450</color>
-    <color name="cb_divider">#1C1633</color>
-    <color name="cb_text">#F7F5FF</color>
-    <color name="cb_text_muted">#A59BC7</color>
-    <color name="cb_text_faint">#675E8C</color>
-    <color name="cb_accent">#A78BFA</color>
-    <color name="cb_accent_dim">#2A1D52</color>
-    <color name="cb_lime">#C6FF4D</color>
-    <color name="cb_on_lime">#1A1033</color>
-    <color name="cb_brand_sub">#C6FF4D</color>
-    <color name="cb_dock">#1A1430</color>
-    <color name="cb_scrim">#D90E0A1C</color>
+    <color name="cb_bg">#0B0B0C</color>
+    <color name="cb_surface">#141416</color>
+    <color name="cb_surface_high">#1C1C1F</color>
+    <color name="cb_field">#161618</color>
+    <color name="cb_stroke">#2A2A2E</color>
+    <color name="cb_divider">#1A1A1D</color>
+    <color name="cb_text">#F5F5F5</color>
+    <color name="cb_text_muted">#A1A1AA</color>
+    <color name="cb_text_faint">#63636B</color>
+    <color name="cb_accent">#FF7A1A</color>
+    <color name="cb_accent_dim">#3A1C06</color>
+    <color name="cb_highlight">#FF6B00</color>
+    <color name="cb_on_highlight">#FFFFFF</color>
+    <color name="cb_brand_sub">#FF6B00</color>
+    <color name="cb_dock">#161618</color>
+    <color name="cb_scrim">#D90B0B0C</color>
     <color name="cb_white">#FFFFFF</color>
     <color name="cb_transparent">#00000000</color>
 </resources>

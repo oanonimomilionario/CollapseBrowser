@@ -66,7 +66,13 @@ class RowAdapter(
 }
 
 /** Bloco quadrado (atalhos e apps na tela inicial). */
-data class TileItem(val key: String, val label: String, val letter: String, val isAdd: Boolean = false)
+data class TileItem(
+    val key: String,
+    val label: String,
+    val letter: String,
+    val isAdd: Boolean = false,
+    val icon: Int = 0
+)
 
 class TileAdapter(
     private val fillCellWidth: Boolean,
@@ -109,6 +115,9 @@ class TileAdapter(
             b.tileIcon.text = "+"
             b.tileIcon.setBackgroundResource(R.drawable.bg_tile_add)
             b.tileIcon.setTextColor(ContextCompat.getColor(context, R.color.cb_text_muted))
+        } else if (item.icon != 0) {
+            b.tileIcon.text = ""
+            b.tileIcon.setBackgroundResource(item.icon)
         } else {
             b.tileIcon.text = item.letter
             b.tileIcon.setBackgroundResource(R.drawable.bg_tile)

@@ -6,8 +6,8 @@
         <item name="colorOnPrimary">@color/cb_white</item>
         <item name="colorPrimaryContainer">@color/cb_accent_dim</item>
         <item name="colorOnPrimaryContainer">@color/cb_text</item>
-        <item name="colorSecondary">@color/cb_lime</item>
-        <item name="colorOnSecondary">@color/cb_on_lime</item>
+        <item name="colorSecondary">@color/cb_highlight</item>
+        <item name="colorOnSecondary">@color/cb_on_highlight</item>
         <item name="colorSecondaryContainer">@color/cb_surface_high</item>
         <item name="colorOnSecondaryContainer">@color/cb_text</item>
         <item name="colorSurface">@color/cb_surface</item>

@@ -1,4 +1,11 @@
 {
   "version": 1,
-  "apps": []
+  "apps": [
+    {
+      "id": "quadro-infinito",
+      "name": "Quadro Infinito",
+      "url": "https://appassets.androidplatform.net/assets/apps/quadro-infinito/index.html",
+      "description": "Quadro sem bordas para prender fotos, bilhetes e desenhos"
+    }
+  ]
 }

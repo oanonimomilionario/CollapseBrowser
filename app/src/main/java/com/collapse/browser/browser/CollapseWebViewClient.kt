@@ -6,8 +6,10 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.collapse.browser.apps.LocalApps
 
 class CollapseWebViewClient(
     private val tab: BrowserTab,
@@ -28,6 +30,10 @@ class CollapseWebViewClient(
             }
         }
     }
+
+    /** Entrega os apps embutidos no APK (ex.: Quadro Infinito). */
+    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+        LocalApps.intercept(view.context, request.url)
 
     override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
         callbacks.onPageStarted(tab, url)

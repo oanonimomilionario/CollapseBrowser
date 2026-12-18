@@ -1,12 +1,12 @@
 # COLLAPSE BROWSER
 
-Navegador Android nativo (Kotlin + Android System WebView), com identidade visual própria — um planetinha Terra fofo que colapsa ao abrir o app e vira a marca ao lado do título, em roxo, verde-limão e branco, com tema que acompanha o celular (claro ou escuro) — e uma área **Meus apps** preparada para receber suas aplicações web pessoais.
+Navegador Android nativo (Kotlin + Android System WebView), com identidade visual própria — uma Terra em estilo desenho que racha e explode ao abrir o app e vira a marca ao lado do logotipo "COLLAPSE BROWSER", em laranja, preto e branco, com tema que acompanha o celular (claro ou escuro) — e uma área **Meus apps** preparada para receber suas aplicações web pessoais.
 
 ## Funcionalidades
 
 | Área | O que existe |
 |---|---|
-| Abertura | Animação: o planetinha fofo treme, colapsa e o planeta explodido voa para o lado do título (pode ser desligada nas Configurações) |
+| Abertura | Animação: a Terra treme, racha com fogo laranja, explode em pedaços e o planeta explodido voa para o lado do logotipo (pode ser desligada nas Configurações) |
 | Tela inicial | Marca no topo esquerdo, campo central de pesquisa/endereço, atalhos (adicionar, editar, remover com toque longo), Meus apps, sites recentes |
 | Dock de navegação | Barra flutuante própria com ícones: voltar, avançar, início, abas e menu; o menu abre uma grade de ícones para cada página |
 | Barra de endereço | Detecta URL × pesquisa, `https://` automático, `http://` para servidores locais (localhost, 192.168.x.x), cadeado/aviso de HTTP, estrela de favorito |
@@ -52,6 +52,8 @@ Os apps aparecem na tela inicial e abrem como abas normais, então a navegação
   ]
 }
 ```
+
+O **Quadro Infinito** já vem embutido (`app/src/main/assets/apps/quadro-infinito/index.html`) e é servido pelo endereço seguro `https://appassets.androidplatform.net/assets/...` (`apps/LocalApps.kt`). Para embutir outra aplicação, coloque a pasta dela em `assets/apps/` e registre o endereço no `webapps.json`. Atalho: `collapse://quadro`.
 
 Apps em desenvolvimento podem usar `http://localhost:PORTA` ou o IP da sua rede local (`http://192.168.0.10:3000`).
 
