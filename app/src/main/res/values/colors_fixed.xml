@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cores que NÃO mudam entre modo claro e escuro -->
+<resources>
+    <color name="fixed_black">#000000</color>
+    <color name="fixed_white">#FFFFFF</color>
+    <color name="fixed_muted">#8A8A8A</color>
+    <color name="fixed_track">#1E1E1E</color>
+    <color name="fixed_lime">#C6FF4D</color>
+    <color name="fixed_card_shade">#B3000000</color>
+    <color name="fixed_chip">#99000000</color>
+</resources>

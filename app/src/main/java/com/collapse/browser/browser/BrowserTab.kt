@@ -1,5 +1,6 @@
 package com.collapse.browser.browser
 
+import android.graphics.Bitmap
 import android.webkit.WebView
 
 data class TabError(val title: String, val message: String, val failingUrl: String)
@@ -21,6 +22,12 @@ class BrowserTab(val id: Long, val isPrivate: Boolean) {
 
     /** Erro de carregamento do frame principal (exibido no lugar da página). */
     var error: TabError? = null
+
+    /** Abas fixadas ficam no começo da lista e não fecham com "Fechar todas". */
+    var pinned: Boolean = false
+
+    /** Prévia da página para a tela de abas (capturada ao sair da aba). */
+    var thumbnail: Bitmap? = null
 
     /** URL restaurada da sessão anterior, carregada só quando a aba for aberta (economiza memória). */
     var pendingUrl: String? = null

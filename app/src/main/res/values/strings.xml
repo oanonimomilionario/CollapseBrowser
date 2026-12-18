@@ -66,13 +66,35 @@
     <string name="menu_close_tab">Fechar aba</string>
 
     <!-- Abas -->
-    <string name="tabs_title">ABAS ABERTAS · %1$d</string>
+    <string name="tabs_title">Abas abertas · %1$d</string>
+    <string name="tabs_hint">Segure e arraste um cartão para mudar a ordem</string>
+    <string name="tab_pin">Fixar aba</string>
+    <string name="tab_unpin">Desafixar aba</string>
+    <string name="tab_pinned">Aba fixada</string>
+    <string name="tab_unpinned">Aba desafixada</string>
+    <string name="tab_pinned_close_hint">Desafixe a aba para poder fechá-la</string>
     <string name="tabs_new">+ Nova</string>
     <string name="tabs_new_private">+ Privada</string>
     <string name="tabs_close_all">Fechar todas</string>
+    <string name="tabs_close_all_confirm">Fechar todas as abas? As abas fixadas continuam abertas.</string>
     <string name="tab_home_title">Tela inicial</string>
     <string name="tab_private_suffix">· privada</string>
     <string name="tab_loading">Carregando…</string>
+
+    <!-- Segurar foto ou link -->
+    <string name="ctx_open_new_tab">Abrir em nova aba</string>
+    <string name="ctx_open_private_tab">Abrir em aba privada</string>
+    <string name="ctx_copy_link">Copiar link</string>
+    <string name="ctx_share_link">Compartilhar link</string>
+    <string name="ctx_download_link">Baixar arquivo do link</string>
+    <string name="ctx_open_image">Abrir imagem em nova aba</string>
+    <string name="ctx_download_image">Baixar imagem</string>
+    <string name="ctx_copy_image">Copiar endereço da imagem</string>
+    <string name="ctx_share_image">Compartilhar imagem</string>
+    <string name="ctx_opened_background">Aberta em nova aba</string>
+    <string name="ctx_view">Ver</string>
+    <string name="ctx_copied">Copiado</string>
+    <string name="ctx_image_saved">Imagem salva em Downloads</string>
 
     <!-- Favoritos e histórico -->
     <string name="bookmark_added">Adicionado aos favoritos</string>
@@ -197,6 +219,10 @@
 
     <!-- Sobre -->
     <string name="about_title">Sobre</string>
+    <string name="about_maintenance">página em reforma</string>
+    <string name="about_thanks">agsb agradece a sua visita</string>
+    <string name="about_site">agsb.info</string>
+    <string name="about_site_url">https://agsb.info</string>
     <string name="about_version">Versão %1$s</string>
     <string name="about_engine">Motor: Android System WebView %1$s</string>
     <string name="about_engine_unknown">desconhecida</string>

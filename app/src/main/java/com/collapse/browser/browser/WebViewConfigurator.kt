@@ -44,6 +44,7 @@ object WebViewConfigurator {
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->
             callbacks.onDownloadRequested(tab, url, userAgent, contentDisposition, mimeType, contentLength)
         }
+        webView.setOnLongClickListener { callbacks.onLongPress(tab) }
         webView.isFocusable = true
         webView.isFocusableInTouchMode = true
     }

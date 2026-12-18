@@ -225,6 +225,115 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Abas abertas: cartões com prévia sobre um fundo transparente -->
+    <FrameLayout
+        android:id="@+id/tabsOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/cb_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/tabsPanel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingEnd="8dp">
+
+                <TextView
+                    android:id="@+id/tabsTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/cb_text"
+                    android:textSize="20sp" />
+
+                <ImageButton
+                    android:id="@+id/tabsCloseOverlay"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/action_close"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_close"
+                    android:tint="@color/cb_text" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="4dp"
+                android:text="@string/tabs_hint"
+                android:textAppearance="@style/TextAppearance.Collapse.Body" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/tabsGrid"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="12dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="10dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tabsCloseAll"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tabs_close_all"
+                    android:textColor="@color/cb_text_muted" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tabsNewPrivate"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tabs_new_private"
+                    android:textColor="@color/cb_accent"
+                    app:strokeColor="@color/cb_accent" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tabsNew"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:backgroundTint="@color/cb_lime"
+                    android:text="@string/tabs_new"
+                    android:textColor="@color/cb_on_lime" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+
     <!-- Animação de abertura: o planetinha colapsa e vira a marca -->
     <FrameLayout
         android:id="@+id/introOverlay"

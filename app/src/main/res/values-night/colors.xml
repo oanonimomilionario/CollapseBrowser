@@ -16,6 +16,7 @@
     <color name="cb_on_lime">#1A1033</color>
     <color name="cb_brand_sub">#C6FF4D</color>
     <color name="cb_dock">#1A1430</color>
+    <color name="cb_scrim">#D90E0A1C</color>
     <color name="cb_white">#FFFFFF</color>
     <color name="cb_transparent">#00000000</color>
 </resources>

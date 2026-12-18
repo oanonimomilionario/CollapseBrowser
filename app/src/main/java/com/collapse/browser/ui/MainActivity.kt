@@ -6,6 +6,17 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.util.Base64
+import android.webkit.URLUtil
 import android.content.DialogInterface
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
@@ -50,7 +61,10 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.collapse.browser.R
 import com.collapse.browser.apps.WebAppRegistry
 import com.collapse.browser.browser.BrowserCallbacks
@@ -67,7 +81,8 @@ import com.collapse.browser.data.SiteResource
 import com.collapse.browser.databinding.ActivityMainBinding
 import com.collapse.browser.databinding.ItemMenuTileBinding
 import com.collapse.browser.databinding.SheetMenuBinding
-import com.collapse.browser.databinding.SheetTabsBinding
+import com.collapse.browser.databinding.ItemActionRowBinding
+import com.collapse.browser.databinding.SheetActionsBinding
 import com.collapse.browser.ui.widget.PlanetView
 import com.collapse.browser.util.PermissionBroker
 import com.collapse.browser.util.dp
@@ -77,6 +92,8 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.net.URISyntaxException
 
 /**
@@ -150,7 +167,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemInsets(binding.mainColumn)
+        applySystemInsets(binding.browserRoot, listOf(binding.mainColumn, binding.tabsPanel))
 
         settings = SettingsStore(this)
         data = BrowserData(this)
@@ -163,6 +180,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         setupAddressBar()
         setupBottomBar()
         setupErrorView()
+        setupTabsOverlay()
         startHomePlanetFloat()
         onBackPressedDispatcher.addCallback(this) { handleBack() }
 
@@ -276,7 +294,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         binding.forwardButton.setOnClickListener { goForward() }
         binding.refreshButton.setOnClickListener { refreshOrStop() }
         binding.homeButton.setOnClickListener { goHome() }
-        binding.tabsButton.setOnClickListener { showTabsSheet() }
+        binding.tabsButton.setOnClickListener { showTabsOverlay() }
         binding.menuButton.setOnClickListener { showMenuSheet() }
     }
 
@@ -388,6 +406,10 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
             finishIntro(cancel = true)
             return
         }
+        if (binding.tabsOverlay.isVisible) {
+            hideTabsOverlay()
+            return
+        }
         if (customView != null) {
             onHideCustomView()
             return
@@ -436,6 +458,10 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         val tab = tabManager.current ?: return
         val container = binding.webContainer
         if (container.childCount != 1 || container.getChildAt(0) !== tab.webView) {
+            // Guarda a prévia da aba que está saindo de cena
+            (container.getChildAt(0) as? WebView)?.let { old ->
+                tabManager.tabs.firstOrNull { it.webView === old }?.let { captureThumbnail(it) }
+            }
             container.removeAllViews()
             (tab.webView.parent as? ViewGroup)?.removeView(tab.webView)
             container.addView(
@@ -461,52 +487,146 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         return if (tab.isPrivate) "$base ${getString(R.string.tab_private_suffix)}" else base
     }
 
-    private fun showTabsSheet() {
-        val dialog = BottomSheetDialog(this)
-        val sheet = SheetTabsBinding.inflate(layoutInflater)
-        var refresh: () -> Unit = {}
+    // ------------------------------------------------------------------ tela de abas (cartões)
 
-        val adapter = RowAdapter(
-            onClick = { item ->
-                tabManager.tabs.firstOrNull { it.id.toString() == item.key }?.let {
-                    tabManager.select(it)
-                    showCurrentTab()
-                }
-                dialog.dismiss()
-            },
-            onAction = { item ->
-                tabManager.tabs.firstOrNull { it.id.toString() == item.key }?.let { closeTab(it) }
-                refresh()
-            }
-        )
-        refresh = {
-            sheet.tabsTitle.text = getString(R.string.tabs_title, tabManager.count)
-            adapter.submit(tabManager.tabs.map { tab ->
-                RowItem(
-                    key = tab.id.toString(),
-                    title = tabTitle(tab),
-                    subtitle = tab.url,
-                    avatar = UrlResolver.avatarLetter(tab.title, tab.url.ifEmpty { "C" }),
-                    active = tab === tabManager.current,
-                    showAction = true,
-                    accent = tab.isPrivate
-                )
-            })
-        }
-        sheet.tabsList.layoutManager = LinearLayoutManager(this)
-        sheet.tabsList.adapter = adapter
-        sheet.tabsNew.setOnClickListener { dialog.dismiss(); newTab(false) }
-        sheet.tabsNewPrivate.setOnClickListener { dialog.dismiss(); newTab(true) }
-        sheet.tabsCloseAll.setOnClickListener {
-            dialog.dismiss()
-            tabManager.closeAll()
-            tabManager.newTab(isPrivate = false)
+    private var tabsAdapter: TabCardAdapter? = null
+
+    private val tabCardListener = object : TabCardAdapter.Listener {
+        override fun currentTab(): BrowserTab? = tabManager.current
+        override fun titleFor(tab: BrowserTab): String = tabTitle(tab)
+
+        override fun onTabClick(tab: BrowserTab) {
+            tabManager.select(tab)
             showCurrentTab()
+            hideTabsOverlay()
         }
-        refresh()
-        dialog.setContentView(sheet.root)
-        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        dialog.show()
+
+        override fun onTabClose(tab: BrowserTab) {
+            if (tab.pinned) {
+                toast(R.string.tab_pinned_close_hint)
+                return
+            }
+            closeTab(tab)
+            refreshTabsOverlay()
+        }
+
+        override fun onTabPin(tab: BrowserTab) {
+            val pin = !tab.pinned
+            tabManager.setPinned(tab, pin)
+            toast(if (pin) R.string.tab_pinned else R.string.tab_unpinned)
+            refreshTabsOverlay()
+        }
+    }
+
+    /** Arrastar para reordenar; abas fixadas e não fixadas não se misturam. */
+    private val tabDragHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+        ItemTouchHelper.UP or ItemTouchHelper.DOWN or ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT, 0
+    ) {
+        override fun onMove(
+            recyclerView: RecyclerView,
+            viewHolder: RecyclerView.ViewHolder,
+            target: RecyclerView.ViewHolder
+        ): Boolean {
+            val from = viewHolder.bindingAdapterPosition
+            val to = target.bindingAdapterPosition
+            if (from == RecyclerView.NO_POSITION || to == RecyclerView.NO_POSITION) return false
+            if (tabManager.tabs[from].pinned != tabManager.tabs[to].pinned) return false
+            tabManager.move(from, to)
+            recyclerView.adapter?.notifyItemMoved(from, to)
+            return true
+        }
+
+        override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
+
+        override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+            super.onSelectedChanged(viewHolder, actionState)
+            if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
+                viewHolder?.itemView?.animate()?.scaleX(1.06f)?.scaleY(1.06f)?.setDuration(120)?.start()
+                viewHolder?.itemView?.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            }
+        }
+
+        override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+            super.clearView(recyclerView, viewHolder)
+            viewHolder.itemView.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+        }
+    })
+
+    private fun setupTabsOverlay() {
+        val grid = binding.tabsGrid
+        grid.layoutManager = GridLayoutManager(this, 2)
+        val adapter = TabCardAdapter(tabManager.tabs, tabCardListener)
+        tabsAdapter = adapter
+        grid.adapter = adapter
+        tabDragHelper.attachToRecyclerView(grid)
+        binding.tabsCloseOverlay.setOnClickListener { hideTabsOverlay() }
+        binding.tabsNew.setOnClickListener {
+            hideTabsOverlay()
+            newTab(false)
+        }
+        binding.tabsNewPrivate.setOnClickListener {
+            hideTabsOverlay()
+            newTab(true)
+        }
+        binding.tabsCloseAll.setOnClickListener {
+            Dialogs.confirm(this, getString(R.string.tabs_close_all_confirm), positive = R.string.tabs_close_all) {
+                if (!tabManager.closeUnpinned()) tabManager.newTab(isPrivate = false)
+                showCurrentTab()
+                refreshTabsOverlay()
+            }
+        }
+    }
+
+    private fun showTabsOverlay() {
+        tabManager.current?.let { captureThumbnail(it) }
+        refreshTabsOverlay()
+        val overlay = binding.tabsOverlay
+        overlay.alpha = 0f
+        overlay.isVisible = true
+        overlay.animate().alpha(1f).setDuration(180).start()
+        // Fundo transparente com desfoque da página (Android 12+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            binding.mainColumn.setRenderEffect(RenderEffect.createBlurEffect(24f, 24f, Shader.TileMode.CLAMP))
+        }
+        val index = tabManager.currentIndex
+        if (index >= 0) binding.tabsGrid.scrollToPosition(index)
+        binding.tabsGrid.scheduleLayoutAnimation()
+    }
+
+    private fun hideTabsOverlay() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) binding.mainColumn.setRenderEffect(null)
+        binding.tabsOverlay.animate().alpha(0f).setDuration(150).withEndAction {
+            binding.tabsOverlay.isVisible = false
+            binding.tabsOverlay.alpha = 1f
+        }.start()
+    }
+
+    private fun refreshTabsOverlay() {
+        binding.tabsTitle.text = getString(R.string.tabs_title, tabManager.count)
+        @Suppress("NotifyDataSetChanged")
+        tabsAdapter?.notifyDataSetChanged()
+    }
+
+    /** Captura uma miniatura quadrada do topo visível da página. */
+    private fun captureThumbnail(tab: BrowserTab) {
+        if (tab.showingHome) return
+        val webView = tab.webView
+        if (webView.width <= 0 || webView.height <= 0 || webView.parent == null) return
+        try {
+            val size = 360
+            val scale = size / webView.width.toFloat()
+            val height = (minOf(webView.width, webView.height) * scale).toInt().coerceAtLeast(1)
+            val bitmap = Bitmap.createBitmap(size, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.scale(scale, scale)
+            canvas.translate(-webView.scrollX.toFloat(), -webView.scrollY.toFloat())
+            webView.draw(canvas)
+            tab.thumbnail = bitmap
+        } catch (e: RuntimeException) {
+            // Sem prévia desta vez
+        } catch (e: OutOfMemoryError) {
+            tab.thumbnail = null
+        }
     }
 
     // ------------------------------------------------------------------ menu principal
@@ -536,7 +656,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
 
         tile(R.drawable.ic_plus, R.string.menu_new_tab, highlight = true) { newTab(false) }
         tile(R.drawable.ic_private, R.string.menu_new_private_tab) { newTab(true) }
-        tile(R.drawable.ic_tabs, R.string.menu_tabs) { showTabsSheet() }
+        tile(R.drawable.ic_tabs, R.string.menu_tabs) { showTabsOverlay() }
         val pageTab = tabManager.current?.takeIf { !it.showingHome && UrlResolver.isHttpUrl(it.url) }
         if (pageTab != null) {
             val bookmarked = data.bookmarks.contains(pageTab.url)
@@ -882,16 +1002,19 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         data.session.saveAll(
             tabManager.tabs
                 .filter { !it.isPrivate && UrlResolver.isHttpUrl(it.url) }
-                // time = 1 marca a aba que estava selecionada
-                .map { SiteEntry(it.title, it.url, if (it === current) 1L else 0L) }
+                // "time" guarda marcadores: 1 = aba selecionada, 2 = aba fixada
+                .map {
+                    val flags = (if (it === current) FLAG_SELECTED else 0L) or (if (it.pinned) FLAG_PINNED else 0L)
+                    SiteEntry(it.title, it.url, flags)
+                }
         )
     }
 
     private fun restoreSession(force: Boolean) {
         if (!force && !settings.restoreTabs) return
         val saved = data.session.all()
-        saved.forEach { tabManager.newDeferredTab(it.url, it.title) }
-        val selected = saved.indexOfFirst { it.time == 1L }
+        saved.forEach { tabManager.newDeferredTab(it.url, it.title, pinned = it.time and FLAG_PINNED != 0L) }
+        val selected = saved.indexOfFirst { it.time and FLAG_SELECTED != 0L }
         if (selected >= 0) tabManager.select(selected)
     }
 
@@ -1094,6 +1217,169 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
             fileChooserCallback = null
             cameraPhotoFile = null
             toast(R.string.file_chooser_failed)
+        }
+    }
+
+    // ------------------------------------------------------------------ segurar foto ou link
+
+    override fun onLongPress(tab: BrowserTab): Boolean {
+        val result = tab.webView.hitTestResult
+        val extra = result.extra
+        when (result.type) {
+            WebView.HitTestResult.IMAGE_TYPE -> {
+                if (extra.isNullOrEmpty()) return false
+                showPressActions(tab, link = null, image = extra)
+            }
+            WebView.HitTestResult.SRC_ANCHOR_TYPE -> {
+                if (extra.isNullOrEmpty()) return false
+                showPressActions(tab, link = extra, image = null)
+            }
+            WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
+                // Foto dentro de um link: o endereço do link chega por mensagem
+                val handler = Handler(Looper.getMainLooper()) { msg ->
+                    val href = msg.data.getString("url")?.takeIf { it.isNotEmpty() }
+                    showPressActions(tab, link = href, image = extra)
+                    true
+                }
+                tab.webView.requestFocusNodeHref(handler.obtainMessage())
+            }
+            else -> return false
+        }
+        tab.webView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        return true
+    }
+
+    private fun showPressActions(tab: BrowserTab, link: String?, image: String?) {
+        if (link == null && image == null) return
+        val dialog = BottomSheetDialog(this)
+        val sheet = SheetActionsBinding.inflate(layoutInflater)
+        sheet.actionsUrl.text = link ?: image
+        sheet.actionsIcon.setImageResource(if (image != null) R.drawable.ic_image else R.drawable.ic_link)
+
+        fun action(@DrawableRes icon: Int, @StringRes label: Int, run: () -> Unit) {
+            val row = ItemActionRowBinding.inflate(layoutInflater, sheet.actionsList, false)
+            row.actionIcon.setImageResource(icon)
+            row.actionLabel.setText(label)
+            row.root.setOnClickListener {
+                dialog.dismiss()
+                run()
+            }
+            sheet.actionsList.addView(row.root)
+        }
+
+        if (link != null && UrlResolver.isHttpUrl(link)) {
+            action(R.drawable.ic_open_new, R.string.ctx_open_new_tab) { openInBackgroundTab(link, tab.isPrivate) }
+            action(R.drawable.ic_private, R.string.ctx_open_private_tab) {
+                tabManager.newTab(isPrivate = true, url = link)
+                showCurrentTab()
+            }
+        }
+        if (image != null) {
+            if (UrlResolver.isHttpUrl(image)) {
+                action(R.drawable.ic_image, R.string.ctx_open_image) { openInBackgroundTab(image, tab.isPrivate) }
+            }
+            action(R.drawable.ic_download, R.string.ctx_download_image) { downloadImage(tab, image) }
+            if (UrlResolver.isHttpUrl(image)) {
+                action(R.drawable.ic_share, R.string.ctx_share_image) { shareText(image) }
+                action(R.drawable.ic_copy, R.string.ctx_copy_image) { copyText(image) }
+            }
+        }
+        if (link != null) {
+            action(R.drawable.ic_copy, R.string.ctx_copy_link) { copyText(link) }
+            action(R.drawable.ic_share, R.string.ctx_share_link) { shareText(link) }
+            if (UrlResolver.isHttpUrl(link)) {
+                action(R.drawable.ic_download, R.string.ctx_download_link) {
+                    requestDownload(
+                        DownloadHelper.Request(link, tab.webView.settings.userAgentString, null, null, -1, tab.isPrivate)
+                    )
+                }
+            }
+        }
+        dialog.setContentView(sheet.root)
+        dialog.show()
+    }
+
+    private fun openInBackgroundTab(url: String, isPrivate: Boolean) {
+        val opened = tabManager.newTab(isPrivate = isPrivate, url = url, select = false)
+        updateUi()
+        Snackbar.make(binding.browserRoot, R.string.ctx_opened_background, Snackbar.LENGTH_LONG)
+            .setAnchorView(binding.bottomBar)
+            .setAction(R.string.ctx_view) {
+                tabManager.select(opened)
+                showCurrentTab()
+            }
+            .show()
+    }
+
+    private fun copyText(text: String) {
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("link", text))
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(R.string.ctx_copied)
+    }
+
+    private fun shareText(text: String) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        startActivity(Intent.createChooser(send, getString(R.string.share_via)))
+    }
+
+    private fun downloadImage(tab: BrowserTab, url: String) {
+        when {
+            UrlResolver.isHttpUrl(url) -> {
+                val mime = URLUtil.guessFileName(url, null, null).substringAfterLast('.', "").let { ext ->
+                    android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext.lowercase())
+                } ?: "image/*"
+                requestDownload(
+                    DownloadHelper.Request(url, tab.webView.settings.userAgentString, null, mime, -1, tab.isPrivate)
+                )
+            }
+            url.startsWith("data:image/", ignoreCase = true) -> saveDataImage(url)
+            else -> toast(R.string.download_unsupported)
+        }
+    }
+
+    /** Salva imagens embutidas na página (data:image/...;base64,...) na pasta Downloads. */
+    private fun saveDataImage(dataUrl: String) {
+        val header = dataUrl.substringBefore(',')
+        if (!header.contains(";base64", ignoreCase = true)) {
+            toast(R.string.download_unsupported)
+            return
+        }
+        val mime = header.removePrefix("data:").substringBefore(';').ifBlank { "image/png" }
+        val ext = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "png"
+        val name = "imagem_${System.currentTimeMillis()}.$ext"
+        try {
+            val bytes = Base64.decode(dataUrl.substringAfter(','), Base64.DEFAULT)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, name)
+                    put(MediaStore.Downloads.MIME_TYPE, mime)
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IOException("sem destino")
+                contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: throw IOException("sem saída")
+            } else {
+                if (!permissionBroker.isGranted(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+                    permissionBroker.ensure(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)) { granted ->
+                        if (Manifest.permission.WRITE_EXTERNAL_STORAGE in granted) saveDataImage(dataUrl)
+                        else toast(R.string.download_permission_denied)
+                    }
+                    return
+                }
+                @Suppress("DEPRECATION")
+                val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                dir.mkdirs()
+                FileOutputStream(File(dir, name)).use { it.write(bytes) }
+            }
+            toast(R.string.ctx_image_saved)
+        } catch (e: IOException) {
+            toast(R.string.download_failed)
+        } catch (e: IllegalArgumentException) {
+            toast(R.string.download_failed)
+        } catch (e: SecurityException) {
+            toast(R.string.download_failed)
         }
     }
 
@@ -1328,6 +1614,8 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         const val EXTRA_URL = "url"
         const val EXTRA_NEW_TAB = "new_tab"
         private const val ADD_KEY = "__add__"
+        private const val FLAG_SELECTED = 1L
+        private const val FLAG_PINNED = 2L
 
         fun openUrlIntent(context: Context, url: String, newTab: Boolean): Intent =
             Intent(context, MainActivity::class.java)

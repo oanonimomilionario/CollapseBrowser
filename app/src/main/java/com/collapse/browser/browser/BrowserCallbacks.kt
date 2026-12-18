@@ -30,6 +30,8 @@ interface BrowserCallbacks {
     fun onPermissionRequestCanceled(request: PermissionRequest)
     fun onGeolocationPrompt(tab: BrowserTab, origin: String, callback: GeolocationPermissions.Callback)
     fun onGeolocationPromptHidden()
+    /** Toque longo na página (fotos e links). Retorna true se tratou. */
+    fun onLongPress(tab: BrowserTab): Boolean
     fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback)
     fun onHideCustomView()
     fun onDownloadRequested(
