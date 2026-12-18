@@ -98,7 +98,17 @@ jobs:
 
       - name: Compilar APK de depuração
         if: steps.check.outputs.present == 'true'
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set +e
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # Mostra os erros como anotações na página da execução (visíveis sem abrir o log)
+            grep -E "^e: |error:|ERROR:|AAPT|What went wrong" -A2 build.log | head -40 | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::${line}"
+            done
+          fi
+          exit $status
 
       - name: Publicar APK de depuração
         if: steps.check.outputs.present == 'true'
