@@ -28,14 +28,14 @@ jobs:
       - name: Baixar o código
         uses: actions/checkout@v5
 
-      # Envio pelo celular: se o projeto foi enviado como um arquivo .zip na raiz do
-      # repositório (qualquer nome, ex.: "CollapseBrowser (1).zip"), ele é extraído e os
-      # arquivos são gravados no repositório (uma única vez).
+      # Envio pelo celular: sempre que um arquivo .zip for enviado para a raiz do
+      # repositório (qualquer nome, ex.: "CollapseBrowser (1).zip"), o projeto do ZIP
+      # SUBSTITUI o projeto atual (arquivos antigos removidos) e o ZIP é apagado.
       - name: Extrair projeto enviado como ZIP
         run: |
           shopt -s nullglob
           zips=( *.zip )
-          if [ ${#zips[@]} -gt 0 ] && [ ! -f settings.gradle.kts ]; then
+          if [ ${#zips[@]} -gt 0 ]; then
             ZIP="${zips[0]}"
             echo "ZIP encontrado: $ZIP — extraindo o projeto..."
             rm -rf /tmp/project && mkdir -p /tmp/project
@@ -47,8 +47,11 @@ jobs:
             fi
             # A pasta .github não é copiada: o GitHub não permite que o workflow altere workflows.
             rm -rf "$SRC/.github"
+            # Remove o projeto antigo (menos a pasta .github e o próprio ZIP)
+            git ls-files -z | grep -zv '^\.github/' | grep -zvxF -- "$ZIP" | xargs -0 -r git rm -q --
             cp -a "$SRC"/. ./
-            git rm -q -- "$ZIP"
+            git rm -q --cached -- "$ZIP" 2>/dev/null || true
+            rm -f -- "$ZIP"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
