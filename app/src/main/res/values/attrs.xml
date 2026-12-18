@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="PlanetView">
+        <!-- 0 = planetinha inteiro e fofo; 1 = planeta explodido -->
+        <attr name="planetExplosion" format="float" />
+    </declare-styleable>
+</resources>

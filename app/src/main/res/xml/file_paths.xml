@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fotos tiradas pela câmera para enviar em formulários de sites -->
+<paths>
+    <cache-path
+        name="captures"
+        path="captures/" />
+</paths>

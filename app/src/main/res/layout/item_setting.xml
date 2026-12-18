@@ -11,6 +11,23 @@
     android:paddingEnd="@dimen/cb_screen_padding"
     android:paddingBottom="10dp">
 
+    <FrameLayout
+        android:id="@+id/settingIconBox"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginEnd="14dp"
+        android:background="@drawable/bg_icon_tile"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/settingIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:tint="@color/cb_accent" />
+    </FrameLayout>
+
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"

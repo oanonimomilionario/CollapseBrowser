@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modo CLARO (o modo escuro fica em values-night/colors.xml) -->
+<!-- Modo CLARO: branco, roxo e verde-limão (o modo escuro fica em values-night/colors.xml) -->
 <resources>
-    <color name="cb_bg">#F7F7F5</color>
+    <color name="cb_bg">#FFFFFF</color>
     <color name="cb_surface">#FFFFFF</color>
-    <color name="cb_surface_high">#EFEFEC</color>
-    <color name="cb_field">#EEEEEB</color>
-    <color name="cb_stroke">#DEDED9</color>
-    <color name="cb_divider">#E6E6E1</color>
-    <color name="cb_text">#111111</color>
-    <color name="cb_text_muted">#5C5C5A</color>
-    <color name="cb_text_faint">#9A9A96</color>
-    <color name="cb_accent">#EC5A0B</color>
-    <color name="cb_accent_dim">#FFE7D8</color>
+    <color name="cb_surface_high">#F5F2FF</color>
+    <color name="cb_field">#F3F0FA</color>
+    <color name="cb_stroke">#E6E0F5</color>
+    <color name="cb_divider">#EFEBF8</color>
+    <color name="cb_text">#1A1033</color>
+    <color name="cb_text_muted">#625A80</color>
+    <color name="cb_text_faint">#A39DBF</color>
+    <color name="cb_accent">#7C3AED</color>
+    <color name="cb_accent_dim">#EEE7FF</color>
+    <color name="cb_lime">#84CC16</color>
+    <color name="cb_on_lime">#1A1033</color>
+    <color name="cb_brand_sub">#7C3AED</color>
+    <color name="cb_dock">#FFFFFF</color>
     <color name="cb_white">#FFFFFF</color>
     <color name="cb_transparent">#00000000</color>
 </resources>

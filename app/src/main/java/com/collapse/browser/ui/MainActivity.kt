@@ -1,8 +1,12 @@
 package com.collapse.browser.ui
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
+import android.content.ClipData
+import android.content.DialogInterface
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -16,7 +20,14 @@ import android.os.Bundle
 import android.os.Message
 import android.view.View
 import android.view.ViewGroup
+import android.provider.MediaStore
+import android.provider.Settings
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
+import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
+import android.widget.GridLayout
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -24,10 +35,13 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
+import androidx.appcompat.app.AlertDialog
+import androidx.core.animation.doOnEnd
+import androidx.core.content.FileProvider
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -35,7 +49,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
-import androidx.core.widget.NestedScrollView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.collapse.browser.R
@@ -49,15 +62,21 @@ import com.collapse.browser.browser.UrlResolver
 import com.collapse.browser.data.BrowserData
 import com.collapse.browser.data.SettingsStore
 import com.collapse.browser.data.SiteEntry
+import com.collapse.browser.data.SitePermissionStore
+import com.collapse.browser.data.SiteResource
 import com.collapse.browser.databinding.ActivityMainBinding
-import com.collapse.browser.databinding.ItemMenuBinding
+import com.collapse.browser.databinding.ItemMenuTileBinding
+import com.collapse.browser.databinding.SheetMenuBinding
 import com.collapse.browser.databinding.SheetTabsBinding
+import com.collapse.browser.ui.widget.PlanetView
+import com.collapse.browser.util.PermissionBroker
 import com.collapse.browser.util.dp
 import com.collapse.browser.util.onSubmit
 import com.collapse.browser.util.toast
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.io.File
 import java.net.URISyntaxException
 
 /**
@@ -80,14 +99,42 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var pendingDownload: DownloadHelper.Request? = null
-    private var logoPulse: ObjectAnimator? = null
+    private var introAnimator: Animator? = null
+    private var homeFloat: Animator? = null
+
+    private val permissionBroker = PermissionBroker(this)
+    private lateinit var sitePermissions: SitePermissionStore
+    private var permissionDialog: AlertDialog? = null
+    private var activeMediaRequest: PermissionRequest? = null
+    private var geolocationPromptActive = false
+    private var cameraPhotoFile: File? = null
 
     private val fileChooserLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            fileChooserCallback?.onReceiveValue(
-                WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
-            )
+            val callback = fileChooserCallback
+            val photo = cameraPhotoFile
             fileChooserCallback = null
+            cameraPhotoFile = null
+            if (callback == null) return@registerForActivityResult
+            if (result.resultCode != RESULT_OK) {
+                callback.onReceiveValue(null)
+                return@registerForActivityResult
+            }
+            val uris = mutableListOf<Uri>()
+            val data = result.data
+            data?.clipData?.let { clip ->
+                for (i in 0 until clip.itemCount) clip.getItemAt(i).uri?.let { uris += it }
+            }
+            if (uris.isEmpty()) data?.data?.let { uris += it }
+            // Foto tirada pela câmera: o app de câmera grava no arquivo e não devolve dados.
+            if (photo != null && photo.length() > 0) {
+                val photoUri = FileProvider.getUriForFile(this, "$packageName.files", photo)
+                if (uris.isEmpty() || uris.all { it == photoUri }) {
+                    uris.clear()
+                    uris += photoUri
+                }
+            }
+            callback.onReceiveValue(if (uris.isEmpty()) null else uris.toTypedArray())
         }
 
     private val storagePermissionLauncher =
@@ -108,6 +155,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         settings = SettingsStore(this)
         data = BrowserData(this)
         apps = WebAppRegistry(this)
+        sitePermissions = SitePermissionStore(this)
         tabManager = TabManager(this, settings, this)
 
         seedDefaultShortcuts()
@@ -115,7 +163,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         setupAddressBar()
         setupBottomBar()
         setupErrorView()
-        startLogoPulse()
+        startHomePlanetFloat()
         onBackPressedDispatcher.addCallback(this) { handleBack() }
 
         // Ao trocar entre modo claro e escuro o Android recria a tela: as abas são restauradas.
@@ -124,6 +172,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         if (tabManager.count == 0) tabManager.newTab(isPrivate = false)
         tabManager.current?.let { tabManager.loadPendingIfNeeded(it) }
         showCurrentTab()
+        if (shouldPlayIntro(savedInstanceState)) playIntro()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -135,6 +184,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
 
     override fun onResume() {
         super.onResume()
+        homeFloat?.resume()
         tabManager.resumeAll()
         tabManager.applySettingsToAll()
         if (settings.pendingWebHistoryClear) {
@@ -146,6 +196,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
     }
 
     override fun onPause() {
+        homeFloat?.pause()
         tabManager.pauseAll()
         CookieManager.getInstance().flush()
         saveSession()
@@ -153,8 +204,12 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
     }
 
     override fun onDestroy() {
-        logoPulse?.cancel()
-        logoPulse = null
+        introAnimator?.removeAllListeners()
+        introAnimator?.cancel()
+        introAnimator = null
+        homeFloat?.cancel()
+        homeFloat = null
+        permissionDialog?.dismiss()
         fileChooserCallback?.onReceiveValue(null)
         fileChooserCallback = null
         tabManager.destroy()
@@ -329,6 +384,10 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
     }
 
     private fun handleBack() {
+        if (binding.introOverlay.isVisible) {
+            finishIntro(cancel = true)
+            return
+        }
         if (customView != null) {
             onHideCustomView()
             return
@@ -454,43 +513,60 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
 
     private fun showMenuSheet() {
         val dialog = BottomSheetDialog(this)
-        val column = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(4), 0, dp(16))
-        }
-        fun item(@StringRes label: Int, action: () -> Unit) {
-            val row = ItemMenuBinding.inflate(layoutInflater, column, false)
-            row.menuLabel.setText(label)
-            row.root.setOnClickListener {
+        val sheet = SheetMenuBinding.inflate(layoutInflater)
+
+        fun tile(@DrawableRes icon: Int, @StringRes label: Int, highlight: Boolean = false, action: () -> Unit) {
+            val item = ItemMenuTileBinding.inflate(layoutInflater, sheet.menuGrid, false)
+            item.tileIconImage.setImageResource(icon)
+            item.tileText.setText(label)
+            if (highlight) {
+                item.tileIconBox.setBackgroundResource(R.drawable.bg_icon_tile_lime)
+                tint(item.tileIconImage, R.color.cb_on_lime)
+            }
+            item.root.setOnClickListener {
                 dialog.dismiss()
                 action()
             }
-            column.addView(row.root)
+            item.root.layoutParams = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            ).apply { width = 0 }
+            sheet.menuGrid.addView(item.root)
         }
 
-        item(R.string.menu_new_tab) { newTab(false) }
-        item(R.string.menu_new_private_tab) { newTab(true) }
+        tile(R.drawable.ic_plus, R.string.menu_new_tab, highlight = true) { newTab(false) }
+        tile(R.drawable.ic_private, R.string.menu_new_private_tab) { newTab(true) }
+        tile(R.drawable.ic_tabs, R.string.menu_tabs) { showTabsSheet() }
         val pageTab = tabManager.current?.takeIf { !it.showingHome && UrlResolver.isHttpUrl(it.url) }
         if (pageTab != null) {
             val bookmarked = data.bookmarks.contains(pageTab.url)
-            item(if (bookmarked) R.string.menu_remove_bookmark else R.string.menu_add_bookmark) { toggleBookmark() }
-            item(R.string.menu_add_shortcut) { addCurrentPageAsShortcut(pageTab) }
-            item(R.string.menu_share) { sharePage(pageTab) }
+            tile(
+                if (bookmarked) R.drawable.ic_star_filled else R.drawable.ic_star,
+                if (bookmarked) R.string.menu_remove_bookmark else R.string.menu_add_bookmark
+            ) { toggleBookmark() }
+            tile(R.drawable.ic_pin, R.string.menu_add_shortcut) { addCurrentPageAsShortcut(pageTab) }
+            tile(R.drawable.ic_share, R.string.menu_share) { sharePage(pageTab) }
         }
-        item(R.string.menu_tabs) { showTabsSheet() }
-        item(R.string.menu_history) {
+        tile(R.drawable.ic_history, R.string.menu_history) {
             startActivity(LinkListActivity.intent(this, LinkListActivity.MODE_HISTORY))
         }
-        item(R.string.menu_bookmarks) {
+        tile(R.drawable.ic_star, R.string.menu_bookmarks) {
             startActivity(LinkListActivity.intent(this, LinkListActivity.MODE_BOOKMARKS))
         }
-        item(R.string.menu_downloads) { startActivity(Intent(this, DownloadsActivity::class.java)) }
-        item(R.string.menu_apps) { startActivity(Intent(this, AppsActivity::class.java)) }
-        item(R.string.menu_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }
-        item(R.string.menu_about) { startActivity(Intent(this, AboutActivity::class.java)) }
+        tile(R.drawable.ic_download, R.string.menu_downloads) {
+            startActivity(Intent(this, DownloadsActivity::class.java))
+        }
+        tile(R.drawable.ic_apps, R.string.menu_apps) { startActivity(Intent(this, AppsActivity::class.java)) }
+        tile(R.drawable.ic_shield, R.string.menu_site_permissions) {
+            startActivity(Intent(this, SitePermissionsActivity::class.java))
+        }
+        tile(R.drawable.ic_settings, R.string.menu_settings) {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        tile(R.drawable.ic_info, R.string.menu_about) { startActivity(Intent(this, AboutActivity::class.java)) }
 
-        val scroll = NestedScrollView(this).apply { addView(column) }
-        dialog.setContentView(scroll)
+        dialog.setContentView(sheet.root)
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.show()
     }
 
@@ -536,14 +612,124 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
 
     // ------------------------------------------------------------------ tela inicial
 
-    /** Brilho suave e contínuo do buraco negro na tela inicial. */
-    private fun startLogoPulse() {
-        logoPulse = ObjectAnimator.ofFloat(binding.home.homeLogo, View.ALPHA, 1f, 0.82f).apply {
-            duration = 2600
+    /** O planeta explodido da tela inicial "respira" e balança devagar. */
+    private fun startHomePlanetFloat() {
+        val planet = binding.home.homePlanet
+        val breathe = ValueAnimator.ofFloat(0.9f, 1.06f).apply {
+            duration = 3200
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.REVERSE
             interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener { planet.explosion = it.animatedValue as Float }
+        }
+        val sway = ObjectAnimator.ofFloat(planet, View.ROTATION, -6f, 6f).apply {
+            duration = 5400
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = AccelerateDecelerateInterpolator()
+        }
+        homeFloat = AnimatorSet().apply {
+            playTogether(breathe, sway)
             start()
+        }
+    }
+
+    // ------------------------------------------------------------------ animação de abertura
+
+    private fun shouldPlayIntro(savedInstanceState: Bundle?): Boolean {
+        if (savedInstanceState != null || !settings.introAnimation) return false
+        if (!ValueAnimator.areAnimatorsEnabled()) return false
+        val action = intent?.action
+        return action != Intent.ACTION_VIEW && action != Intent.ACTION_WEB_SEARCH && action != ACTION_OPEN_URL
+    }
+
+    /** Planetinha fofo aparece, treme, colapsa e o planeta explodido voa para o lado do título. */
+    private fun playIntro() {
+        val overlay = binding.introOverlay
+        val planet = binding.introPlanet
+        overlay.isVisible = true
+        binding.brandPlanet.visibility = View.INVISIBLE
+        planet.explosion = 0f
+        planet.shockwave = 0f
+        planet.scaleX = 0.5f
+        planet.scaleY = 0.5f
+        planet.alpha = 0f
+        overlay.setOnClickListener { finishIntro(cancel = true) }
+
+        overlay.post {
+            if (!overlay.isVisible) return@post
+            val pop = AnimatorSet().apply {
+                playTogether(
+                    ObjectAnimator.ofFloat(planet, View.SCALE_X, 0.5f, 1f),
+                    ObjectAnimator.ofFloat(planet, View.SCALE_Y, 0.5f, 1f),
+                    ObjectAnimator.ofFloat(planet, View.ALPHA, 0f, 1f)
+                )
+                duration = 520
+                interpolator = OvershootInterpolator(1.6f)
+            }
+            val amp = dp(7).toFloat()
+            val shake = ObjectAnimator.ofFloat(
+                planet, View.TRANSLATION_X,
+                0f, -amp, amp, -amp, amp, -amp * 0.6f, amp * 0.6f, 0f
+            ).apply {
+                duration = 460
+                startDelay = 220
+            }
+            val explode = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 720
+                interpolator = DecelerateInterpolator(1.4f)
+                addUpdateListener {
+                    val v = it.animatedValue as Float
+                    planet.explosion = v
+                    planet.shockwave = (v * 1.25f).coerceAtMost(1f)
+                }
+            }
+            introAnimator = AnimatorSet().apply {
+                playSequentially(pop, shake, explode, buildIntroFlight(planet))
+                doOnEnd { finishIntro(cancel = false) }
+                start()
+            }
+        }
+    }
+
+    private fun buildIntroFlight(planet: PlanetView): Animator {
+        val target = binding.brandPlanet
+        val targetPos = IntArray(2)
+        val overlayPos = IntArray(2)
+        target.getLocationInWindow(targetPos)
+        binding.introOverlay.getLocationInWindow(overlayPos)
+        val planetCx = overlayPos[0] + planet.left + planet.width / 2f
+        val planetCy = overlayPos[1] + planet.top + planet.height / 2f
+        val targetCx = targetPos[0] + target.width / 2f
+        val targetCy = targetPos[1] + target.height / 2f
+        val scale = if (planet.width > 0) target.width / planet.width.toFloat() else 0.2f
+        return AnimatorSet().apply {
+            playTogether(
+                ObjectAnimator.ofFloat(planet, View.TRANSLATION_X, 0f, targetCx - planetCx),
+                ObjectAnimator.ofFloat(planet, View.TRANSLATION_Y, 0f, targetCy - planetCy),
+                ObjectAnimator.ofFloat(planet, View.SCALE_X, 1f, scale),
+                ObjectAnimator.ofFloat(planet, View.SCALE_Y, 1f, scale),
+                ObjectAnimator.ofFloat(binding.introBackdrop, View.ALPHA, 1f, 0f),
+                ObjectAnimator.ofFloat(binding.introTitle, View.ALPHA, 1f, 0f)
+            )
+            duration = 650
+            startDelay = 250
+            interpolator = AccelerateDecelerateInterpolator()
+        }
+    }
+
+    private fun finishIntro(cancel: Boolean) {
+        val animator = introAnimator
+        introAnimator = null
+        if (cancel && animator != null) {
+            animator.removeAllListeners()
+            animator.cancel()
+        }
+        binding.introOverlay.isVisible = false
+        binding.brandPlanet.visibility = View.VISIBLE
+        if (cancel) {
+            binding.brandPlanet.alpha = 0f
+            binding.brandPlanet.animate().alpha(1f).setDuration(200).start()
         }
     }
 
@@ -643,9 +829,10 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
             getString(if (secure) R.string.security_secure else R.string.security_insecure)
 
         val bookmarked = UrlResolver.isHttpUrl(tab.url) && data.bookmarks.contains(tab.url)
-        binding.bookmarkButton.setImageResource(if (bookmarked) R.drawable.ic_star else R.drawable.ic_star_border)
+        binding.bookmarkButton.setImageResource(if (bookmarked) R.drawable.ic_star_filled else R.drawable.ic_star)
         tint(binding.bookmarkButton, if (bookmarked) R.color.cb_accent else R.color.cb_text_muted)
 
+        binding.homeButton.isSelected = home
         setEnabled(binding.backButton, !home || tab.homeOverPage || tabManager.count > 1)
         setEnabled(
             binding.forwardButton,
@@ -840,13 +1027,226 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
     ): Boolean {
         fileChooserCallback?.onReceiveValue(null)
         fileChooserCallback = callback
-        return try {
-            fileChooserLauncher.launch(params.createIntent())
-            true
+        val accepts = params.acceptTypes.orEmpty()
+            .flatMap { it.split(',') }
+            .map { it.trim().lowercase() }
+            .filter { it.isNotEmpty() }
+        val imageExtensions = setOf(".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".gif")
+        val wantsImage = accepts.isEmpty() || accepts.any {
+            it.startsWith("image/") || it == "*/*" || it in imageExtensions
+        }
+        val wantsVideo = accepts.any { it.startsWith("video/") }
+        if (wantsImage || wantsVideo) {
+            // A câmera só entra como opção depois que o Android liberar a permissão.
+            permissionBroker.ensure(arrayOf(Manifest.permission.CAMERA)) { granted ->
+                launchFileChooser(params, Manifest.permission.CAMERA in granted, wantsImage, wantsVideo)
+            }
+        } else {
+            launchFileChooser(params, cameraAllowed = false, wantsImage = false, wantsVideo = false)
+        }
+        return true
+    }
+
+    /** Abre o seletor de documentos/arquivos, com a câmera como opção quando fizer sentido. */
+    private fun launchFileChooser(
+        params: WebChromeClient.FileChooserParams,
+        cameraAllowed: Boolean,
+        wantsImage: Boolean,
+        wantsVideo: Boolean
+    ) {
+        if (fileChooserCallback == null) return
+        val content = params.createIntent()
+        if (params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+            content.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        val cameraIntents = mutableListOf<Intent>()
+        cameraPhotoFile = null
+        if (cameraAllowed && wantsImage) {
+            try {
+                val dir = File(cacheDir, "captures").apply { mkdirs() }
+                val file = File(dir, "foto_${System.currentTimeMillis()}.jpg")
+                val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
+                cameraPhotoFile = file
+                cameraIntents += Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                    putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                    clipData = ClipData.newRawUri("", uri)
+                    addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+            } catch (e: IllegalArgumentException) {
+                cameraPhotoFile = null
+            }
+        }
+        if (cameraAllowed && wantsVideo) cameraIntents += Intent(MediaStore.ACTION_VIDEO_CAPTURE)
+
+        val intent = if (params.isCaptureEnabled && cameraIntents.isNotEmpty()) {
+            cameraIntents.first()
+        } else {
+            Intent.createChooser(content, getString(R.string.file_chooser_title)).apply {
+                if (cameraIntents.isNotEmpty()) {
+                    putExtra(Intent.EXTRA_INITIAL_INTENTS, cameraIntents.toTypedArray())
+                }
+            }
+        }
+        try {
+            fileChooserLauncher.launch(intent)
         } catch (e: ActivityNotFoundException) {
+            fileChooserCallback?.onReceiveValue(null)
             fileChooserCallback = null
+            cameraPhotoFile = null
             toast(R.string.file_chooser_failed)
-            false
+        }
+    }
+
+    // ------------------------------------------------------------------ permissões dos sites
+
+    override fun onPermissionRequest(tab: BrowserTab, request: PermissionRequest) {
+        val origin = request.origin
+        val wanted = request.resources.mapNotNull {
+            when (it) {
+                PermissionRequest.RESOURCE_VIDEO_CAPTURE -> SiteResource.CAMERA
+                PermissionRequest.RESOURCE_AUDIO_CAPTURE -> SiteResource.MICROPHONE
+                else -> null
+            }
+        }.distinct()
+        val drm = PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID in request.resources
+        if (wanted.isEmpty()) {
+            // Conteúdo protegido (vídeos com DRM) é liberado só em sites HTTPS.
+            safely {
+                if (drm && isSecureOrigin(origin)) {
+                    request.grant(arrayOf(PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID))
+                } else {
+                    request.deny()
+                }
+            }
+            return
+        }
+        if (!isSecureOrigin(origin)) {
+            toast(R.string.perm_insecure)
+            safely { request.deny() }
+            return
+        }
+        activeMediaRequest = request
+        askSitePermission(tab, origin.host ?: origin.toString(), wanted) { allowed ->
+            if (activeMediaRequest === request) activeMediaRequest = null
+            val resources = mutableListOf<String>()
+            if (SiteResource.CAMERA in allowed) resources += PermissionRequest.RESOURCE_VIDEO_CAPTURE
+            if (SiteResource.MICROPHONE in allowed) resources += PermissionRequest.RESOURCE_AUDIO_CAPTURE
+            if (drm) resources += PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID
+            safely {
+                if (resources.isEmpty()) request.deny() else request.grant(resources.toTypedArray())
+            }
+        }
+    }
+
+    override fun onPermissionRequestCanceled(request: PermissionRequest) {
+        if (activeMediaRequest === request) {
+            activeMediaRequest = null
+            permissionDialog?.dismiss()
+        }
+    }
+
+    override fun onGeolocationPrompt(tab: BrowserTab, origin: String, callback: GeolocationPermissions.Callback) {
+        val uri = Uri.parse(origin)
+        if (!isSecureOrigin(uri)) {
+            callback.invoke(origin, false, false)
+            return
+        }
+        geolocationPromptActive = true
+        askSitePermission(tab, uri.host ?: origin, listOf(SiteResource.LOCATION)) { allowed ->
+            geolocationPromptActive = false
+            callback.invoke(origin, SiteResource.LOCATION in allowed, false)
+        }
+    }
+
+    override fun onGeolocationPromptHidden() {
+        if (geolocationPromptActive) {
+            geolocationPromptActive = false
+            permissionDialog?.dismiss()
+        }
+    }
+
+    /**
+     * Pergunta ao usuário (ou usa a decisão lembrada) e depois garante a permissão do Android.
+     * Abas privadas nunca guardam a decisão.
+     */
+    private fun askSitePermission(
+        tab: BrowserTab,
+        host: String,
+        resources: List<SiteResource>,
+        onDone: (Set<SiteResource>) -> Unit
+    ) {
+        val remembered: Map<SiteResource, Boolean> = if (tab.isPrivate) emptyMap() else resources.mapNotNull { r ->
+            sitePermissions.get(host, r)?.let { r to it }
+        }.toMap()
+        if (remembered.size == resources.size) {
+            grantAndroidPermissions(resources.filter { remembered[it] == true }, onDone)
+            return
+        }
+
+        permissionDialog?.dismiss()
+        var answered = false
+        fun answer(allowed: List<SiteResource>, remember: Boolean?) {
+            if (answered) return
+            answered = true
+            if (remember != null && !tab.isPrivate) resources.forEach { sitePermissions.set(host, it, remember) }
+            grantAndroidPermissions(allowed, onDone)
+        }
+        val names = resources.joinToString(getString(R.string.perm_and)) { getString(it.label) }
+        permissionDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.perm_title)
+            .setMessage(getString(R.string.perm_message, host, names))
+            .setPositiveButton(R.string.perm_allow) { _, _ -> answer(resources, true) }
+            .setNeutralButton(R.string.perm_once) { _, _ -> answer(resources, null) }
+            .setNegativeButton(R.string.perm_block) { _, _ -> answer(emptyList(), false) }
+            .setOnDismissListener { dialog: DialogInterface ->
+                answer(emptyList(), null)
+                if (permissionDialog === dialog) permissionDialog = null
+            }
+            .show()
+    }
+
+    private fun grantAndroidPermissions(allowed: List<SiteResource>, onDone: (Set<SiteResource>) -> Unit) {
+        if (allowed.isEmpty()) {
+            onDone(emptySet())
+            return
+        }
+        val permissions = allowed.flatMap { it.androidPermissions.toList() }.distinct().toTypedArray()
+        permissionBroker.ensure(permissions) { granted ->
+            val ok = allowed.filter { it.isGranted(granted) }.toSet()
+            val missing = allowed.filterNot { it in ok }
+            if (missing.isNotEmpty()) showAndroidPermissionDenied(missing)
+            onDone(ok)
+        }
+    }
+
+    private fun showAndroidPermissionDenied(missing: List<SiteResource>) {
+        val names = missing.joinToString(getString(R.string.perm_and)) { getString(it.label) }
+        MaterialAlertDialogBuilder(this)
+            .setMessage(getString(R.string.perm_android_denied, names))
+            .setPositiveButton(R.string.perm_open_settings) { _, _ ->
+                try {
+                    startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+                    )
+                } catch (e: ActivityNotFoundException) {
+                    toast(R.string.external_none)
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun isSecureOrigin(uri: Uri): Boolean {
+        val host = uri.host?.lowercase() ?: return false
+        return uri.scheme.equals("https", ignoreCase = true) ||
+            host == "localhost" || host == "127.0.0.1" || host == "[::1]"
+    }
+
+    private inline fun safely(block: () -> Unit) {
+        try {
+            block()
+        } catch (e: IllegalStateException) {
+            // A página já cancelou o pedido.
         }
     }
 

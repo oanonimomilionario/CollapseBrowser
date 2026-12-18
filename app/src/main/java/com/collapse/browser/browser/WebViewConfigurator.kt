@@ -24,6 +24,8 @@ object WebViewConfigurator {
             setSupportMultipleWindows(true)
             javaScriptCanOpenWindowsAutomatically = false
             mediaPlaybackRequiresUserGesture = true
+            // Localização só chega ao site depois que o usuário permitir (ver MainActivity).
+            setGeolocationEnabled(true)
             // Segurança
             allowFileAccess = false
             allowContentAccess = false

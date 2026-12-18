@@ -1,12 +1,14 @@
 # COLLAPSE BROWSER
 
-Navegador Android nativo (Kotlin + Android System WebView), com identidade visual própria — buraco negro com disco de acreção laranja, tipografia espaçada e tema que acompanha o celular (escuro `#050505` ou claro com letras pretas) — e uma área **Meus apps** preparada para receber suas aplicações web pessoais.
+Navegador Android nativo (Kotlin + Android System WebView), com identidade visual própria — um planetinha Terra fofo que colapsa ao abrir o app e vira a marca ao lado do título, em roxo, verde-limão e branco, com tema que acompanha o celular (claro ou escuro) — e uma área **Meus apps** preparada para receber suas aplicações web pessoais.
 
 ## Funcionalidades
 
 | Área | O que existe |
 |---|---|
+| Abertura | Animação: o planetinha fofo treme, colapsa e o planeta explodido voa para o lado do título (pode ser desligada nas Configurações) |
 | Tela inicial | Marca no topo esquerdo, campo central de pesquisa/endereço, atalhos (adicionar, editar, remover com toque longo), Meus apps, sites recentes |
+| Dock de navegação | Barra flutuante própria com ícones: voltar, avançar, início, abas e menu; o menu abre uma grade de ícones para cada página |
 | Barra de endereço | Detecta URL × pesquisa, `https://` automático, `http://` para servidores locais (localhost, 192.168.x.x), cadeado/aviso de HTTP, estrela de favorito |
 | Navegação | Voltar, avançar, atualizar/parar, início, abas, menu; barra de progresso; redirecionamentos; tela própria de erro com "Tentar novamente" |
 | Abas | Várias abas simultâneas, cada uma com seu WebView; alternar, fechar, fechar todas; links `target="_blank"` abrem em nova aba; pop-ups automáticos bloqueados; abas restauradas ao reabrir o app |
@@ -14,7 +16,8 @@ Navegador Android nativo (Kotlin + Android System WebView), com identidade visua
 | Histórico e favoritos | Listas com abrir, abrir em nova aba, editar (favoritos) e remover |
 | Downloads | Confirmação antes de baixar, DownloadManager do Android (pasta pública Downloads, notificação), lista com progresso ao vivo, abrir e remover arquivos |
 | Links externos | `intent://`, `mailto:`, `tel:`, `market:` etc. pedem confirmação e abrem no app certo (com `browser_fallback_url` quando não há app) |
-| Mídia e arquivos | Vídeos em tela cheia, envio de arquivos em formulários (`<input type="file">`) |
+| Mídia e arquivos | Vídeos em tela cheia; envio de documentos e fotos em formulários, com opção de tirar foto ou gravar vídeo na hora |
+| Câmera, microfone e localização | Cada site pede, o app pergunta (Permitir / Só desta vez / Bloquear), lembra a decisão e mostra tudo em *Permissões dos sites* |
 | Configurações | Página inicial, mecanismo de pesquisa (Google, DuckDuckGo, Bing, Brave, Startpage, Ecosia), tema escuro nas páginas, JavaScript, cookies de terceiros, salvar histórico, restaurar abas, limpar histórico/cookies/cache, gerenciar downloads, navegador padrão, sobre |
 | Rotas internas | `collapse://home`, `collapse://apps`, `collapse://history`, `collapse://bookmarks`, `collapse://downloads`, `collapse://settings`, `collapse://about` |
 
@@ -23,8 +26,8 @@ Navegador Android nativo (Kotlin + Android System WebView), com identidade visua
 - Erros de certificado SSL **nunca** são ignorados (`handler.cancel()` + tela de bloqueio explicando o motivo).
 - Conteúdo misto (HTTP dentro de HTTPS) bloqueado; Navegação Segura do WebView ativa.
 - Acesso a arquivos locais pelo WebView desativado.
-- Pedidos de câmera, microfone e localização feitos pelos sites são negados (o app não declara essas permissões).
-- Permissões declaradas: `INTERNET`, `ACCESS_NETWORK_STATE` e `WRITE_EXTERNAL_STORAGE` **apenas no Android 8 e 9** (exigida para salvar em Downloads nessas versões).
+- Câmera, microfone e localização só chegam a um site HTTPS depois que o usuário permitir; abas privadas nunca guardam essa decisão.
+- Permissões declaradas: `INTERNET`, `ACCESS_NETWORK_STATE`, `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` e `WRITE_EXTERNAL_STORAGE` **apenas no Android 8 e 9** (para salvar em Downloads nessas versões). Todas as permissões sensíveis são pedidas só na hora em que um site precisa.
 
 ### Limitação conhecida (WebView do Android)
 

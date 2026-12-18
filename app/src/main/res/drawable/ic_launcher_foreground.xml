@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone: planetinha Terra fofo (roxo + verde-limão) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.12"
+        android:scaleY="1.12">
+        <path
+            android:fillColor="#8B5CF6"
+            android:pathData="M54,30a24,24 0 1,1 0,48a24,24 0 1,1 0,-48z" />
+        <group>
+            <clip-path android:pathData="M54,30a24,24 0 1,1 0,48a24,24 0 1,1 0,-48z" />
+            <path
+                android:fillColor="#C6FF4D"
+                android:pathData="M31,45 C33,37 42,33 49,35.5 C54,37.5 52.5,43 47.5,44 C43,45 44,50 39,51.5 C34.5,53 30,50 31,45 Z" />
+            <path
+                android:fillColor="#C6FF4D"
+                android:pathData="M63,36.5 C69.5,36 76.5,41.5 77.5,49 C78.2,54.5 74.5,57.5 71,55 C68,53 64.5,54 62.5,50.5 C60.5,47 58.5,37.5 63,36.5 Z" />
+            <path
+                android:fillColor="#C6FF4D"
+                android:pathData="M42,70 C46.5,65.5 56,65.5 62,69 C66.5,71.5 64,77.5 56,78.8 C48.5,80 39,76 42,70 Z" />
+        </group>
+        <path
+            android:fillColor="#00000000"
+            android:strokeAlpha="0.75"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="2.4"
+            android:pathData="M35.5,47 A20,20 0 0,1 45.5,35.5" />
+        <path
+            android:fillAlpha="0.7"
+            android:fillColor="#F0ABFC"
+            android:pathData="M39.5,61.5a3.2,1.9 0 1,0 6.4,0a3.2,1.9 0 1,0 -6.4,0z M62.1,61.5a3.2,1.9 0 1,0 6.4,0a3.2,1.9 0 1,0 -6.4,0z" />
+        <path
+            android:fillColor="#1A1033"
+            android:pathData="M44.6,56.5a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z M58.2,56.5a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#1A1033"
+            android:strokeLineCap="round"
+            android:strokeWidth="2"
+            android:pathData="M50.5,62 Q54,65.5 57.5,62" />
+    </group>
+    <path
+        android:fillColor="#C6FF4D"
+        android:pathData="M80,27 L81.2,30.8 L85,32 L81.2,33.2 L80,37 L78.8,33.2 L75,32 L78.8,30.8 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M27.5,64 L28.4,66.6 L31,67.5 L28.4,68.4 L27.5,71 L26.6,68.4 L24,67.5 L26.6,66.6 Z" />
+</vector>

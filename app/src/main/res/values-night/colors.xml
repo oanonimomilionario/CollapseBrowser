@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modo ESCURO -->
+<!-- Modo ESCURO: roxo profundo, verde-limão e branco -->
 <resources>
-    <color name="cb_bg">#050505</color>
-    <color name="cb_surface">#0D0D0D</color>
-    <color name="cb_surface_high">#161514</color>
-    <color name="cb_field">#111110</color>
-    <color name="cb_stroke">#252321</color>
-    <color name="cb_divider">#161514</color>
-    <color name="cb_text">#F4F1EE</color>
-    <color name="cb_text_muted">#8F8A85</color>
-    <color name="cb_text_faint">#5A5652</color>
-    <color name="cb_accent">#FF6A1A</color>
-    <color name="cb_accent_dim">#3A1806</color>
+    <color name="cb_bg">#0E0A1C</color>
+    <color name="cb_surface">#151026</color>
+    <color name="cb_surface_high">#1E1736</color>
+    <color name="cb_field">#19132E</color>
+    <color name="cb_stroke">#2D2450</color>
+    <color name="cb_divider">#1C1633</color>
+    <color name="cb_text">#F7F5FF</color>
+    <color name="cb_text_muted">#A59BC7</color>
+    <color name="cb_text_faint">#675E8C</color>
+    <color name="cb_accent">#A78BFA</color>
+    <color name="cb_accent_dim">#2A1D52</color>
+    <color name="cb_lime">#C6FF4D</color>
+    <color name="cb_on_lime">#1A1033</color>
+    <color name="cb_brand_sub">#C6FF4D</color>
+    <color name="cb_dock">#1A1430</color>
     <color name="cb_white">#FFFFFF</color>
     <color name="cb_transparent">#00000000</color>
 </resources>

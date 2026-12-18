@@ -12,23 +12,23 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Cabeçalho com a marca no topo esquerdo -->
+        <!-- Marca: planeta explodido + COLLAPSE BROWSER (topo esquerdo) -->
         <LinearLayout
             android:id="@+id/brandBar"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/cb_header_height"
+            android:layout_height="52dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="@dimen/cb_screen_padding"
+            android:paddingStart="12dp"
             android:paddingEnd="@dimen/cb_screen_padding">
 
-            <ImageView
-                android:layout_width="34dp"
-                android:layout_height="20dp"
-                android:layout_marginEnd="10dp"
+            <com.collapse.browser.ui.widget.PlanetView
+                android:id="@+id/brandPlanet"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
                 android:importantForAccessibility="no"
-                android:scaleType="fitCenter"
-                android:src="@drawable/logo_mark" />
+                app:planetExplosion="1" />
 
             <TextView
                 android:id="@+id/brandText"
@@ -46,20 +46,25 @@
                 android:text="@string/brand_sub"
                 android:textAppearance="@style/TextAppearance.Collapse.BrandSub" />
 
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
             <TextView
                 android:id="@+id/privateBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
                 android:background="@drawable/bg_badge"
-                android:paddingStart="6dp"
-                android:paddingTop="2dp"
-                android:paddingEnd="6dp"
-                android:paddingBottom="2dp"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
                 android:text="@string/private_badge"
-                android:textColor="@color/cb_accent"
-                android:textSize="9sp"
-                android:letterSpacing="0.2"
+                android:textColor="@color/cb_white"
+                android:textSize="10sp"
+                android:letterSpacing="0.15"
+                android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -74,7 +79,7 @@
             android:background="@drawable/bg_field"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="12dp"
+            android:paddingStart="14dp"
             android:paddingEnd="4dp">
 
             <ImageView
@@ -100,17 +105,29 @@
                 android:singleLine="true"
                 android:textColor="@color/cb_text"
                 android:textColorHint="@color/cb_text_faint"
-                android:textCursorDrawable="@null"
                 android:textSize="14sp" />
 
             <ImageButton
                 android:id="@+id/bookmarkButton"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/action_bookmark"
-                android:src="@drawable/ic_star_border"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_star"
                 android:tint="@color/cb_text_muted" />
+
+            <ImageButton
+                android:id="@+id/refreshButton"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_refresh"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_refresh"
+                android:tint="@color/cb_text" />
         </LinearLayout>
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -120,9 +137,10 @@
             android:indeterminate="false"
             android:max="100"
             android:visibility="invisible"
-            app:indicatorColor="@color/cb_accent"
+            app:indicatorColor="@color/cb_lime"
             app:trackColor="@color/cb_transparent"
-            app:trackThickness="2dp" />
+            app:trackCornerRadius="2dp"
+            app:trackThickness="3dp" />
 
         <FrameLayout
             android:id="@+id/contentFrame"
@@ -144,40 +162,35 @@
                 layout="@layout/view_error" />
         </FrameLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/cb_divider" />
-
-        <!-- Barra inferior de navegação -->
+        <!-- Dock de navegação próprio -->
         <LinearLayout
             android:id="@+id/bottomBar"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/cb_bar_height"
-            android:background="@color/cb_bg"
-            android:orientation="horizontal">
+            android:layout_height="60dp"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_dock"
+            android:elevation="6dp"
+            android:orientation="horizontal"
+            android:padding="6dp">
 
             <ImageButton
                 android:id="@+id/backButton"
-                style="@style/Widget.Collapse.BarButton"
+                style="@style/Widget.Collapse.DockButton"
                 android:contentDescription="@string/action_back"
                 android:src="@drawable/ic_back" />
 
             <ImageButton
                 android:id="@+id/forwardButton"
-                style="@style/Widget.Collapse.BarButton"
+                style="@style/Widget.Collapse.DockButton"
                 android:contentDescription="@string/action_forward"
                 android:src="@drawable/ic_forward" />
 
             <ImageButton
-                android:id="@+id/refreshButton"
-                style="@style/Widget.Collapse.BarButton"
-                android:contentDescription="@string/action_refresh"
-                android:src="@drawable/ic_refresh" />
-
-            <ImageButton
                 android:id="@+id/homeButton"
-                style="@style/Widget.Collapse.BarButton"
+                style="@style/Widget.Collapse.DockButton"
                 android:contentDescription="@string/action_home"
                 android:src="@drawable/ic_home" />
 
@@ -185,14 +198,16 @@
                 android:id="@+id/tabsButton"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
+                android:layout_marginStart="3dp"
+                android:layout_marginEnd="3dp"
                 android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/bg_dock_item"
                 android:contentDescription="@string/action_tabs">
 
                 <TextView
                     android:id="@+id/tabsCount"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
                     android:layout_gravity="center"
                     android:background="@drawable/bg_tab_count"
                     android:gravity="center"
@@ -204,11 +219,62 @@
 
             <ImageButton
                 android:id="@+id/menuButton"
-                style="@style/Widget.Collapse.BarButton"
+                style="@style/Widget.Collapse.DockButton"
                 android:contentDescription="@string/action_menu"
-                android:src="@drawable/ic_more" />
+                android:src="@drawable/ic_menu_grid" />
         </LinearLayout>
     </LinearLayout>
+
+    <!-- Animação de abertura: o planetinha colapsa e vira a marca -->
+    <FrameLayout
+        android:id="@+id/introOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/introBackdrop"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/cb_bg" />
+
+        <com.collapse.browser.ui.widget.PlanetView
+            android:id="@+id/introPlanet"
+            android:layout_width="260dp"
+            android:layout_height="260dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:id="@+id/introTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal|bottom"
+            android:layout_marginBottom="120dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-light"
+                android:letterSpacing="0.38"
+                android:text="@string/brand_word"
+                android:textColor="@color/cb_text"
+                android:textSize="28sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:letterSpacing="0.7"
+                android:text="@string/brand_sub"
+                android:textColor="@color/cb_brand_sub"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </FrameLayout>
 
     <!-- Vídeos em tela cheia -->
     <FrameLayout

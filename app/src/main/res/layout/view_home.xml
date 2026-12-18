@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/homeScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -14,21 +15,20 @@
         android:paddingEnd="20dp"
         android:paddingBottom="32dp">
 
-        <ImageView
-            android:id="@+id/homeLogo"
-            android:layout_width="260dp"
-            android:layout_height="wrap_content"
+        <com.collapse.browser.ui.widget.PlanetView
+            android:id="@+id/homePlanet"
+            android:layout_width="190dp"
+            android:layout_height="190dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="24dp"
-            android:adjustViewBounds="true"
+            android:layout_marginTop="8dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/logo_hero" />
+            app:planetExplosion="1" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="0dp"
             android:fontFamily="sans-serif-light"
             android:letterSpacing="0.38"
             android:text="@string/brand_word"
@@ -46,7 +46,7 @@
             <View
                 android:layout_width="40dp"
                 android:layout_height="1dp"
-                android:background="@color/cb_accent" />
+                android:background="@color/cb_brand_sub" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -56,21 +56,22 @@
                 android:fontFamily="sans-serif"
                 android:letterSpacing="0.7"
                 android:text="@string/brand_sub"
-                android:textColor="@color/cb_accent"
+                android:textColor="@color/cb_brand_sub"
                 android:textSize="11sp" />
 
             <View
                 android:layout_width="40dp"
                 android:layout_height="1dp"
-                android:background="@color/cb_accent" />
+                android:background="@color/cb_brand_sub" />
         </LinearLayout>
 
         <!-- Campo central de pesquisa e endereço -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="26dp"
             android:background="@drawable/bg_field"
+            android:elevation="2dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="16dp"
@@ -137,6 +138,7 @@
                 android:padding="4dp"
                 android:text="@string/home_manage"
                 android:textColor="@color/cb_accent"
+                android:textStyle="bold"
                 android:textSize="12sp" />
         </LinearLayout>
 

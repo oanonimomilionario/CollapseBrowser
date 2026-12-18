@@ -6,8 +6,8 @@
         <item name="colorOnPrimary">@color/cb_white</item>
         <item name="colorPrimaryContainer">@color/cb_accent_dim</item>
         <item name="colorOnPrimaryContainer">@color/cb_text</item>
-        <item name="colorSecondary">@color/cb_accent</item>
-        <item name="colorOnSecondary">@color/cb_white</item>
+        <item name="colorSecondary">@color/cb_lime</item>
+        <item name="colorOnSecondary">@color/cb_on_lime</item>
         <item name="colorSecondaryContainer">@color/cb_surface_high</item>
         <item name="colorOnSecondaryContainer">@color/cb_text</item>
         <item name="colorSurface">@color/cb_surface</item>
@@ -51,7 +51,7 @@
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">9sp</item>
         <item name="android:letterSpacing">0.55</item>
-        <item name="android:textColor">@color/cb_accent</item>
+        <item name="android:textColor">@color/cb_brand_sub</item>
     </style>
 
     <style name="TextAppearance.Collapse.Section" parent="TextAppearance.Material3.LabelSmall">
@@ -71,17 +71,23 @@
         <item name="android:textSize">13sp</item>
     </style>
 
-    <style name="Widget.Collapse.BarButton" parent="">
+    <style name="Widget.Collapse.DockButton" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:layout_marginStart">3dp</item>
+        <item name="android:layout_marginEnd">3dp</item>
+        <item name="android:background">@drawable/bg_dock_item</item>
         <item name="android:scaleType">center</item>
-        <item name="android:tint">@color/cb_text</item>
+        <item name="android:tint">@color/dock_icon_tint</item>
     </style>
 
     <style name="Widget.Collapse.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxStrokeColor">@color/cb_accent</item>
         <item name="hintTextColor">@color/cb_accent</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
     </style>
 </resources>

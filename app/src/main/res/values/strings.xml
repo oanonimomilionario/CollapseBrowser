@@ -61,6 +61,10 @@
     <string name="menu_settings">Configurações</string>
     <string name="menu_about">Sobre o navegador</string>
 
+    <string name="menu_title">MENU</string>
+    <string name="menu_site_permissions">Permissões</string>
+    <string name="menu_close_tab">Fechar aba</string>
+
     <!-- Abas -->
     <string name="tabs_title">ABAS ABERTAS · %1$d</string>
     <string name="tabs_new">+ Nova</string>
@@ -129,6 +133,28 @@
     <string name="file_chooser_failed">Não foi possível abrir o seletor de arquivos</string>
     <string name="share_via">Compartilhar via</string>
 
+    <!-- Permissões de sites (câmera, microfone, localização) -->
+    <string name="perm_title">Permitir acesso?</string>
+    <string name="perm_message">%1$s quer usar: %2$s.</string>
+    <string name="perm_allow">Permitir</string>
+    <string name="perm_once">Só desta vez</string>
+    <string name="perm_block">Bloquear</string>
+    <string name="perm_and">" e "</string>
+    <string name="perm_camera">câmera</string>
+    <string name="perm_microphone">microfone</string>
+    <string name="perm_location">localização</string>
+    <string name="perm_android_denied">O Android não liberou %1$s para o Collapse Browser. Você pode liberar em Configurações do Android → Apps → Collapse Browser → Permissões.</string>
+    <string name="perm_open_settings">Abrir configurações</string>
+    <string name="perm_insecure">Por segurança, só sites HTTPS podem usar câmera, microfone e localização</string>
+    <string name="site_permissions_title">Permissões dos sites</string>
+    <string name="site_permissions_empty">Nenhum site pediu câmera, microfone ou localização ainda.\n\nQuando um site pedir, o Collapse pergunta antes de liberar.</string>
+    <string name="site_permissions_clear_all">Limpar tudo</string>
+    <string name="site_permissions_clear_confirm">Esquecer todas as permissões dadas ou bloqueadas para os sites? Eles vão perguntar de novo.</string>
+    <string name="site_permission_allowed">%1$s: permitida</string>
+    <string name="site_permission_blocked">%1$s: bloqueada</string>
+    <string name="site_permission_reset">Permissões de %1$s esquecidas</string>
+    <string name="file_chooser_title">Escolher arquivo</string>
+
     <!-- Configurações -->
     <string name="settings_title">Configurações</string>
     <string name="settings_section_general">GERAL</string>
@@ -139,12 +165,18 @@
     <string name="settings_homepage_default">Tela inicial do Collapse Browser</string>
     <string name="settings_homepage_hint">Deixe vazio para usar a tela inicial</string>
     <string name="settings_engine">Mecanismo de pesquisa padrão</string>
+    <string name="settings_intro">Animação de abertura</string>
+    <string name="settings_intro_sub">O planetinha colapsa quando o app abre</string>
+    <string name="settings_site_permissions">Permissões dos sites</string>
+    <string name="settings_site_permissions_sub">Câmera, microfone e localização liberados ou bloqueados</string>
+    <string name="settings_android_permissions">Permissões do app no Android</string>
+    <string name="settings_android_permissions_sub">Câmera, microfone, localização e arquivos</string>
     <string name="settings_dark">Tema escuro nas páginas</string>
     <string name="settings_dark_sub">Quando o celular está no modo escuro, escurece também os sites que não têm modo escuro próprio.</string>
     <string name="settings_js">JavaScript</string>
     <string name="settings_js_sub">Necessário para a maioria dos sites e aplicações web</string>
     <string name="settings_third_party">Bloquear cookies de terceiros</string>
-    <string name="settings_third_party_sub">Reduz rastreamento entre sites</string>
+    <string name="settings_third_party_sub">Reduz rastreamento, mas alguns logins e cadastros (como “Entrar com Google”) podem parar de funcionar</string>
     <string name="settings_save_history">Salvar histórico</string>
     <string name="settings_save_history_sub">Abas privadas nunca salvam histórico</string>
     <string name="settings_restore_tabs">Restaurar abas ao abrir</string>
@@ -168,5 +200,11 @@
     <string name="about_version">Versão %1$s</string>
     <string name="about_engine">Motor: Android System WebView %1$s</string>
     <string name="about_engine_unknown">desconhecida</string>
-    <string name="about_text">Navegador Android independente, com identidade visual própria e preparado para receber aplicações web pessoais na área Meus apps.\n\nSegurança: erros de certificado SSL nunca são ignorados, conteúdo misto é bloqueado, a Navegação Segura do WebView fica ativa e pedidos de câmera, microfone e localização dos sites são negados.\n\nAtalhos internos: digite collapse://home, collapse://apps, collapse://history, collapse://bookmarks, collapse://downloads ou collapse://settings na barra de endereço.</string>
+    <string name="about_text">Navegador Android independente, com identidade visual própria e preparado para receber aplicações web pessoais na área Meus apps.
+
+Câmera, microfone e localização: quando um site pede, o Collapse pergunta antes de liberar, e você pode rever tudo em Configurações → Permissões dos sites. Formulários de cadastro podem enviar documentos e fotos tiradas na hora.
+
+Segurança: erros de certificado SSL nunca são ignorados, conteúdo misto é bloqueado e a Navegação Segura do WebView fica ativa.
+
+Atalhos internos: digite collapse://home, collapse://apps, collapse://history, collapse://bookmarks, collapse://downloads ou collapse://settings na barra de endereço.</string>
 </resources>

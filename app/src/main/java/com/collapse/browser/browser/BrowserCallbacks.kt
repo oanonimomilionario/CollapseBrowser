@@ -4,6 +4,8 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Message
 import android.view.View
+import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 
@@ -24,6 +26,10 @@ interface BrowserCallbacks {
         callback: ValueCallback<Array<Uri>>,
         params: WebChromeClient.FileChooserParams
     ): Boolean
+    fun onPermissionRequest(tab: BrowserTab, request: PermissionRequest)
+    fun onPermissionRequestCanceled(request: PermissionRequest)
+    fun onGeolocationPrompt(tab: BrowserTab, origin: String, callback: GeolocationPermissions.Callback)
+    fun onGeolocationPromptHidden()
     fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback)
     fun onHideCustomView()
     fun onDownloadRequested(

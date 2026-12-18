@@ -51,18 +51,24 @@ class CollapseChromeClient(
         callbacks.onHideCustomView()
     }
 
-    /**
-     * Câmera, microfone e outros recursos protegidos: o navegador não declara essas
-     * permissões no Android, então os pedidos dos sites são negados.
-     */
+    /** Câmera e microfone: a interface pergunta ao usuário antes de liberar para o site. */
     override fun onPermissionRequest(request: PermissionRequest) {
-        request.deny()
+        callbacks.onPermissionRequest(tab, request)
     }
 
+    override fun onPermissionRequestCanceled(request: PermissionRequest) {
+        callbacks.onPermissionRequestCanceled(request)
+    }
+
+    /** Localização: também passa pela pergunta ao usuário. */
     override fun onGeolocationPermissionsShowPrompt(
         origin: String,
         callback: GeolocationPermissions.Callback
     ) {
-        callback.invoke(origin, false, false)
+        callbacks.onGeolocationPrompt(tab, origin, callback)
+    }
+
+    override fun onGeolocationPermissionsHidePrompt() {
+        callbacks.onGeolocationPromptHidden()
     }
 }

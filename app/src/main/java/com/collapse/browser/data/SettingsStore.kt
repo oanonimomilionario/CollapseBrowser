@@ -28,8 +28,13 @@ class SettingsStore(context: Context) {
         set(value) = prefs.edit { putBoolean(KEY_JS, value) }
 
     var blockThirdPartyCookies: Boolean
-        get() = prefs.getBoolean(KEY_3P_COOKIES, true)
+        get() = prefs.getBoolean(KEY_3P_COOKIES, false)
         set(value) = prefs.edit { putBoolean(KEY_3P_COOKIES, value) }
+
+    /** Animação do planetinha colapsando ao abrir o app. */
+    var introAnimation: Boolean
+        get() = prefs.getBoolean(KEY_INTRO, true)
+        set(value) = prefs.edit { putBoolean(KEY_INTRO, value) }
 
     var saveHistory: Boolean
         get() = prefs.getBoolean(KEY_SAVE_HISTORY, true)
@@ -55,6 +60,7 @@ class SettingsStore(context: Context) {
         const val KEY_JS = "javascript"
         const val KEY_3P_COOKIES = "block_third_party_cookies"
         const val KEY_SAVE_HISTORY = "save_history"
+        const val KEY_INTRO = "intro_animation"
         const val KEY_RESTORE_TABS = "restore_tabs"
         const val KEY_SEEDED = "shortcuts_seeded"
         const val KEY_PENDING_CLEAR = "pending_web_history_clear"
