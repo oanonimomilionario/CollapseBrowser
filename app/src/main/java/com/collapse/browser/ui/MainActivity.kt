@@ -743,9 +743,10 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         val url = tab.url
         val localApp = apps.all().firstOrNull { it.url == url }
         val label = (localApp?.name ?: tab.title.ifBlank { UrlResolver.hostOf(url) }).take(40)
+        val favicon = tab.webView.favicon
         val icon = when {
             localApp?.id == "quadro-infinito" -> IconCompat.createWithResource(this, R.drawable.ic_app_quadro)
-            tab.webView.favicon != null -> IconCompat.createWithBitmap(tab.webView.favicon)
+            favicon != null -> IconCompat.createWithBitmap(favicon)
             else -> IconCompat.createWithResource(this, R.mipmap.ic_launcher)
         }
         val shortcut = ShortcutInfoCompat.Builder(this, "site-" + url.hashCode())
