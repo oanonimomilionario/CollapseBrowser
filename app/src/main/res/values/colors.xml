@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modo CLARO: branco, preto e laranja (o modo escuro fica em values-night/colors.xml) -->
+<!-- Modo CLARO: branco e azul (o modo escuro fica em values-night/colors.xml) -->
 <resources>
     <color name="cb_bg">#FFFFFF</color>
     <color name="cb_surface">#FFFFFF</color>
-    <color name="cb_surface_high">#F4F4F5</color>
-    <color name="cb_field">#F2F2F3</color>
-    <color name="cb_stroke">#E4E4E7</color>
-    <color name="cb_divider">#EEEEF0</color>
-    <color name="cb_text">#111111</color>
-    <color name="cb_text_muted">#5F5F66</color>
-    <color name="cb_text_faint">#A1A1AA</color>
-    <color name="cb_accent">#EA5A00</color>
-    <color name="cb_accent_dim">#FFEADB</color>
+    <color name="cb_surface_high">#F2F6FC</color>
+    <color name="cb_field">#F0F4FA</color>
+    <color name="cb_stroke">#DCE4F0</color>
+    <color name="cb_divider">#EAF0F7</color>
+    <color name="cb_text">#0B1220</color>
+    <color name="cb_text_muted">#56627A</color>
+    <color name="cb_text_faint">#9AA6BA</color>
+    <color name="cb_accent">#0A6CFF</color>
+    <color name="cb_accent_dim">#E3EEFF</color>
     <!-- Destaque principal (dock selecionado, botões, barra de carregamento) -->
-    <color name="cb_highlight">#FF6B00</color>
+    <color name="cb_highlight">#0A6CFF</color>
     <color name="cb_on_highlight">#FFFFFF</color>
-    <color name="cb_brand_sub">#FF6B00</color>
+    <color name="cb_brand_sub">#0A6CFF</color>
     <color name="cb_dock">#FFFFFF</color>
     <color name="cb_scrim">#D9FFFFFF</color>
     <color name="cb_white">#FFFFFF</color>

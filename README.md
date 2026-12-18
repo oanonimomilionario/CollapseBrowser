@@ -1,12 +1,12 @@
 # COLLAPSE BROWSER
 
-Navegador Android nativo (Kotlin + Android System WebView), com identidade visual própria — uma Terra em estilo desenho que racha e explode ao abrir o app e vira a marca ao lado do logotipo "COLLAPSE BROWSER", em laranja, preto e branco, com tema que acompanha o celular (claro ou escuro) — e uma área **Meus apps** preparada para receber suas aplicações web pessoais.
+Navegador Android nativo (Kotlin + Android System WebView), com identidade visual própria — uma Terra realista que racha e explode em energia azul ao abrir o app e vira a marca ao lado do logotipo "COLLAPSE BROWSER", em preto com azul (modo escuro) ou branco com azul (modo claro), com tema que acompanha o celular (claro ou escuro) — e uma área **Meus apps** preparada para receber suas aplicações web pessoais.
 
 ## Funcionalidades
 
 | Área | O que existe |
 |---|---|
-| Abertura | Animação: a Terra treme, racha com fogo laranja, explode em pedaços e o planeta explodido voa para o lado do logotipo (pode ser desligada nas Configurações) |
+| Abertura | Animação: a Terra treme, racha com energia azul, explode em pedaços e o planeta explodido voa para o lado do logotipo (pode ser desligada nas Configurações) |
 | Tela inicial | Marca no topo esquerdo, campo central de pesquisa/endereço, atalhos (adicionar, editar, remover com toque longo), Meus apps, sites recentes |
 | Dock de navegação | Barra flutuante própria com ícones: voltar, avançar, início, abas e menu; o menu abre uma grade de ícones para cada página |
 | Barra de endereço | Detecta URL × pesquisa, `https://` automático, `http://` para servidores locais (localhost, 192.168.x.x), cadeado/aviso de HTTP, estrela de favorito |

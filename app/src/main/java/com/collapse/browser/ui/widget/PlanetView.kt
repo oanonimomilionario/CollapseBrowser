@@ -1,11 +1,14 @@
 package com.collapse.browser.ui.widget
 
 import android.content.Context
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
@@ -16,10 +19,10 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * A Terra do Collapse Browser, em estilo desenho, desenhada em Canvas.
+ * O planeta do Collapse Browser (imagem realista da Terra), desenhado em Canvas.
  *
- * [explosion]: 0 = Terra inteira; 0..0.3 = racha com fogo laranja e explosão em estrela;
- * 0.3..1 = os pedaços (com a "casca" marrom) se separam e o núcleo laranja aparece.
+ * [explosion]: 0 = Terra inteira com atmosfera azul; 0..0.3 = racha com energia azul;
+ * 0.3..1 = os pedaços (com a lateral de rocha) se separam e o núcleo de plasma aparece.
  * Acima de 1 os pedaços se afastam um pouco mais (usado na "respiração" da tela inicial).
  * [shockwave] desenha a onda de choque (0..1).
  *
@@ -55,17 +58,9 @@ class PlanetView @JvmOverloads constructor(
         val path: Path = PathParser.createPathFromPathData(data)
     }
 
-    private val ocean = path("M54,30a24,24 0 1,1 0,48a24,24 0 1,1 0,-48z")
-    private val lands = listOf(
-        "M33,42 C34,36 40,32 46,32 C50,32 53,34 52,37 C51,40 47,39 46,42 C45,45 48,46 47,49 C46,52 42,51 40,54 C38,56 35,55 34,52 C33,49 32,46 33,42 Z",
-        "M49.5,30.8 C52,30 55.5,30.6 55.6,32.2 C55.7,33.8 52.5,34.4 50.6,33.4 C49.4,32.8 48.8,31.4 49.5,30.8 Z",
-        "M41,55 C44,54 46,56 48,57 C51,58 53,60 53,63 C53,67 50,70 49,73 C48,76 46,78 45,76 C44,73 45,69 44,66 C43,63 40,61 40,58 C40,56 40,55.5 41,55 Z",
-        "M61,38 C62,35 65,33 68,34 C70,34.5 72,33 74,35 C75,37 73,39 71,39 C69,39 68,41 66,42 C64,43 62,42 61,40 Z",
-        "M60,49 C61,46 65,45 69,46 C72,46.5 75,48 76,51 C77,54 74,56 73,59 C72,63 71,67 68,70 C66,72 64,71 64,68 C64,65 62,62 61,59 C60,56 59,52 60,49 Z",
-        "M74.5,40 C77,38.5 80,40 80.5,44 C80.8,47 78.5,49 76.5,48 C75,47 76,44.5 74.8,42.5 Z"
-    ).map { path(it) }
-    private val shine = path("M36.5,45 A19,19 0 0,1 44,35.5")
-    private val shineDot = path("M46.2,33.6a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0z")
+    private val earth: Bitmap? = earthBitmap(resources)
+    private val earthRect = RectF(30f, 30f, 78f, 78f)
+    private val disc = path("M54,30a24,24 0 1,1 0,48a24,24 0 1,1 0,-48z")
     private val burstOuter = path("M83.40,59.96 L76.60,64.69 L75.28,71.33 L69.05,73.97 L67.74,86.13 L58.04,78.67 L52.18,76.93 L46.12,77.72 L33.42,86.65 L35.99,71.34 L36.36,64.22 L30.00,60.99 L14.04,55.67 L29.50,49.03 L35.66,45.33 L34.61,38.22 L30.65,23.02 L44.17,31.01 L50.33,31.58 L55.98,29.08 L65.13,20.51 L67.33,32.85 L73.48,35.23 L75.63,41.47 L83.19,45.50 L78.98,52.96 Z")
     private val burstInner = path("M78.26,58.92 L76.60,64.69 L71.56,68.30 L69.05,73.97 L65.34,80.50 L58.04,78.67 L52.50,72.92 L46.12,77.72 L37.02,80.93 L35.99,71.34 L39.45,62.43 L30.00,60.99 L21.03,55.37 L29.50,49.03 L38.87,46.85 L34.61,38.22 L34.74,28.44 L44.17,31.01 L50.97,35.51 L55.98,29.08 L63.18,26.37 L67.33,32.85 L70.08,38.52 L75.63,41.47 L78.09,46.99 L78.98,52.96 Z")
     private val pieces = listOf(
@@ -82,28 +77,28 @@ class PlanetView @JvmOverloads constructor(
         Piece("M54.00,54.00 L51.28,53.23 L48.36,53.52 L45.67,52.35 L42.86,52.04 L42.89,50.72 L43.61,49.62 L44.10,48.45 L43.89,46.73 L43.78,44.75 L44.74,43.51 L46.63,43.48 L48.50,43.89 L49.81,43.69 L50.89,42.96 L52.15,42.68 L53.46,43.17 L54.66,43.46 L56.00,42.68 L55.21,45.47 L55.54,48.46 L54.23,51.14 Z", -0.5736f, -0.8192f, 49.19f, 47.27f, 6.5f, -14.0f)
     )
 
-    private val oceanPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        shader = RadialGradient(48.2f, 45.4f, 36f, OCEAN_HI, OCEAN, Shader.TileMode.CLAMP)
+    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val fallbackPaint = fill(0xFF1E5BB8.toInt())
+    private val atmospherePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        shader = RadialGradient(
+            54f, 54f, 28f,
+            intArrayOf(0x003AA0FF, 0x003AA0FF, 0x8C3AA0FF.toInt(), 0x003AA0FF),
+            floatArrayOf(0f, 0.86f, 0.92f, 1f),
+            Shader.TileMode.CLAMP
+        )
     }
-    private val landPaint = fill(LAND)
-    private val outline = stroke(LINE, 1.3f)
-    private val rim = stroke(LINE, 2.4f)
-    private val shadePaint = stroke(0x24000000, 9f)
-    private val shinePaint = stroke(Color.WHITE, 2.2f).apply { alpha = 230 }
-    private val shineDotPaint = fill(Color.WHITE).apply { alpha = 230 }
-    private val crackOuter = stroke(0xFFFF7A00.toInt(), 2f)
-    private val crackInner = stroke(0xFFFFE066.toInt(), 0.8f)
-    private val crustPaint = fill(CRUST)
-    private val pieceLine = stroke(LINE, 1.2f)
-    private val burstPaint = fill(ORANGE)
-    private val burstInnerPaint = fill(0xFFFFC53D.toInt())
-    private val burstLine = stroke(LINE, 1.2f)
-    private val ringPaint = stroke(0xFFFF8A1F.toInt(), 1.6f)
-    private val shockPaint = stroke(0xFFFF8A1F.toInt(), 2.6f)
-    private val debrisPaint = fill(0xFF9C6B3E.toInt())
-    private val debrisLine = stroke(LINE, 0.7f)
+    private val crackOuter = stroke(0xFF1E8BFF.toInt(), 2.2f)
+    private val crackInner = stroke(0xFFE6F8FF.toInt(), 0.8f)
+    private val crustPaint = fill(0xFF2E2925.toInt())
+    private val crustLine = stroke(0xFF0A0A0A.toInt(), 0.6f)
+    private val edgeGlow = stroke(0xFF5FC2FF.toInt(), 0.9f)
+    private val burstPaint = fill(0xFF1E7BFF.toInt())
+    private val burstInnerPaint = fill(0xFFA8ECFF.toInt())
+    private val ringPaint = stroke(0xFF3AA0FF.toInt(), 1.2f)
+    private val shockPaint = stroke(0xFF6CC8FF.toInt(), 2.6f)
+    private val debrisPaint = fill(0xFF3A332D.toInt())
+    private val debrisLine = stroke(0xFF5FC2FF.toInt(), 0.4f)
     private val corePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val coreLine = stroke(LINE, 1.3f)
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     init {
@@ -123,34 +118,35 @@ class PlanetView @JvmOverloads constructor(
         val crack = smooth(e / 0.3f)
         // Separação dos pedaços; passa de 1 quando explosion > 1 (deriva extra)
         val sep = if (e <= 1f) smooth((e - 0.3f) / 0.7f) else 1f + (e - 1f) * 1.5f
-        val sepClamped = sep.coerceAtMost(1f)
+        val s = sep.coerceAtMost(1f)
 
         canvas.save()
         canvas.translate(width / 2f - 54f * scale, height / 2f - 54f * scale)
         canvas.scale(scale, scale)
 
+        if (s < 0.02f) {
+            atmospherePaint.alpha = ((1f - s) * 255).toInt()
+            canvas.drawCircle(54f, 54f, 28f, atmospherePaint)
+        }
         if (sep > 0f) {
-            ringPaint.alpha = (115 * sepClamped).toInt()
+            ringPaint.alpha = (115 * s).toInt()
             canvas.drawCircle(54f, 54f, 37f, ringPaint)
             canvas.drawCircle(54f, 54f, 48f, ringPaint)
         }
 
-        val burst = crack * (1f - sepClamped)
+        val burst = crack * (1f - s) * 0.75f
         if (burst > 0.01f) {
             val k = 0.6f + 0.4f * crack
-            val alpha = (burst * 255).toInt()
             canvas.save()
             canvas.scale(k, k, 54f, 54f)
-            burstPaint.alpha = alpha
-            burstInnerPaint.alpha = alpha
-            burstLine.alpha = alpha
+            burstPaint.alpha = (burst * 255).toInt()
+            burstInnerPaint.alpha = (burst * 255).toInt()
             canvas.drawPath(burstOuter, burstPaint)
-            canvas.drawPath(burstOuter, burstLine)
             canvas.drawPath(burstInner, burstInnerPaint)
             canvas.restore()
         }
 
-        if (sep > 0f) drawCore(canvas, sepClamped)
+        if (sep > 0f) drawCore(canvas, s)
 
         if (sep <= 0.001f) {
             drawBody(canvas)
@@ -159,35 +155,34 @@ class PlanetView @JvmOverloads constructor(
                 crackOuter.alpha = alpha
                 crackInner.alpha = alpha
                 canvas.save()
-                canvas.clipPath(ocean)
+                canvas.clipPath(disc)
                 for (p in pieces) {
                     canvas.drawPath(p.path, crackOuter)
                     canvas.drawPath(p.path, crackInner)
                 }
                 canvas.restore()
             }
-            canvas.drawPath(ocean, rim)
         } else {
             for (p in pieces) {
                 canvas.save()
                 canvas.translate(p.dirX * p.distance * sep, p.dirY * p.distance * sep)
                 canvas.rotate(p.rotation * sep, p.pivotX, p.pivotY)
-                // Lateral do pedaço (casca marrom), um pouco abaixo da superfície
+                // Lateral de rocha do pedaço, um pouco abaixo da superfície
                 canvas.save()
-                canvas.translate(0f, 3f * sepClamped)
-                canvas.clipPath(ocean)
+                canvas.translate(0f, 3f * s)
+                canvas.clipPath(disc)
                 canvas.drawPath(p.path, crustPaint)
-                canvas.drawPath(p.path, pieceLine)
+                canvas.drawPath(p.path, crustLine)
                 canvas.restore()
-                // Superfície (oceano e continentes)
+                // Superfície (a foto da Terra)
                 canvas.save()
                 canvas.clipPath(p.path)
                 drawBody(canvas)
-                canvas.drawPath(ocean, rim)
                 canvas.restore()
+                // Borda brilhando em azul
                 canvas.save()
-                canvas.clipPath(ocean)
-                canvas.drawPath(p.path, pieceLine)
+                canvas.clipPath(disc)
+                canvas.drawPath(p.path, edgeGlow)
                 canvas.restore()
                 canvas.restore()
             }
@@ -203,24 +198,19 @@ class PlanetView @JvmOverloads constructor(
     }
 
     private fun drawBody(canvas: Canvas) {
-        canvas.drawPath(ocean, oceanPaint)
-        canvas.save()
-        canvas.clipPath(ocean)
-        for (land in lands) {
-            canvas.drawPath(land, landPaint)
-            canvas.drawPath(land, outline)
+        val bmp = earth
+        if (bmp != null) {
+            canvas.drawBitmap(bmp, null, earthRect, bitmapPaint)
+        } else {
+            canvas.drawPath(disc, fallbackPaint)
         }
-        canvas.drawCircle(63f, 63f, 26f, shadePaint)
-        canvas.restore()
-        canvas.drawPath(shine, shinePaint)
-        canvas.drawPath(shineDot, shineDotPaint)
     }
 
     private fun drawCore(canvas: Canvas, s: Float) {
-        val glowR = 6f + 16f * s
+        val glowR = 6f + 18f * s
         glowPaint.shader = RadialGradient(
             54f, 54f, glowR,
-            intArrayOf(0xE6FF8A1F.toInt(), 0x00FF8A1F),
+            intArrayOf(0xE63AA0FF.toInt(), 0x003AA0FF),
             null,
             Shader.TileMode.CLAMP
         )
@@ -229,15 +219,12 @@ class PlanetView @JvmOverloads constructor(
         val r = 2f + 6f * s
         corePaint.shader = RadialGradient(
             54f, 54f, r,
-            intArrayOf(0xFFFFF1A8.toInt(), 0xFFFFB020.toInt(), ORANGE),
+            intArrayOf(0xFFFFFFFF.toInt(), 0xFF8FE3FF.toInt(), 0xFF1E6BFF.toInt()),
             floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP
         )
-        val a = ((s * 2f).coerceAtMost(1f) * 255).toInt()
-        corePaint.alpha = a
-        coreLine.alpha = a
+        corePaint.alpha = ((s * 2f).coerceAtMost(1f) * 255).toInt()
         canvas.drawCircle(54f, 54f, r, corePaint)
-        canvas.drawCircle(54f, 54f, r, coreLine)
     }
 
     private fun drawDebris(canvas: Canvas, s: Float) {
@@ -279,12 +266,19 @@ class PlanetView @JvmOverloads constructor(
     }
 
     private companion object {
-        const val OCEAN = 0xFF2F8FEA.toInt()
-        const val OCEAN_HI = 0xFF5DB8FF.toInt()
-        const val LAND = 0xFF7ED957.toInt()
-        const val LINE = 0xFF141414.toInt()
-        const val ORANGE = 0xFFFF6B00.toInt()
-        const val CRUST = 0xFF8B5A2B.toInt()
         const val DEBRIS = 16
+
+        /** A imagem da Terra é carregada uma vez e compartilhada por todas as instâncias. */
+        @Volatile
+        private var cachedEarth: Bitmap? = null
+
+        fun earthBitmap(res: Resources): Bitmap? =
+            cachedEarth ?: synchronized(this) {
+                cachedEarth ?: try {
+                    BitmapFactory.decodeResource(res, R.drawable.earth)?.also { cachedEarth = it }
+                } catch (e: OutOfMemoryError) {
+                    null
+                }
+            }
     }
 }
