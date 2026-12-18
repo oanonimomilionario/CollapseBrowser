@@ -5,6 +5,7 @@ name: Quadro Infinito (Web App)
 # Endereço: https://<usuario>.github.io/<repositorio>/
 #
 # Uma única vez: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# Roda sozinho a cada mudança na pasta do Quadro ou neste arquivo.
 
 on:
   push:
