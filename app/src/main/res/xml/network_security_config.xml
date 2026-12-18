@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Um navegador precisa abrir sites HTTP antigos; por isso o tráfego sem
+  criptografia é permitido, e a barra de endereço sinaliza "não seguro".
+  Apenas as autoridades certificadoras do sistema são confiáveis
+  (certificados instalados pelo usuário NÃO são aceitos).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

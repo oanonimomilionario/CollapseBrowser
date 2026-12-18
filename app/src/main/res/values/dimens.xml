@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="cb_screen_padding">16dp</dimen>
+    <dimen name="cb_corner">14dp</dimen>
+    <dimen name="cb_bar_height">56dp</dimen>
+    <dimen name="cb_header_height">48dp</dimen>
+    <dimen name="cb_field_height">46dp</dimen>
+</resources>

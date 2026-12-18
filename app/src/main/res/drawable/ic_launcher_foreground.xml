@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone: anel branco com núcleo vermelho em colapso -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFF2F2F2"
+        android:fillType="evenOdd"
+        android:pathData="M54,31a23,23 0 1,1 0,46a23,23 0 1,1 0,-46z M54,35.5a18.5,18.5 0 1,0 0,37a18.5,18.5 0 1,0 0,-37z" />
+    <path
+        android:fillColor="#FFE5262E"
+        android:pathData="M54,47a7,7 0 1,1 0,14a7,7 0 1,1 0,-14z" />
+    <path
+        android:fillColor="#FFE5262E"
+        android:pathData="M70.5,36.5l3,-3l1.5,1.5l-3,3z" />
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sectionLabel"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/cb_screen_padding"
+    android:paddingTop="24dp"
+    android:paddingEnd="@dimen/cb_screen_padding"
+    android:paddingBottom="8dp"
+    android:textAppearance="@style/TextAppearance.Collapse.Section" />

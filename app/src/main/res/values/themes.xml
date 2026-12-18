@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Collapse" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/cb_red</item>
+        <item name="colorOnPrimary">@color/cb_white</item>
+        <item name="colorPrimaryContainer">@color/cb_red_dim</item>
+        <item name="colorOnPrimaryContainer">@color/cb_text</item>
+        <item name="colorSecondary">@color/cb_red</item>
+        <item name="colorOnSecondary">@color/cb_white</item>
+        <item name="colorSecondaryContainer">@color/cb_surface_high</item>
+        <item name="colorOnSecondaryContainer">@color/cb_text</item>
+        <item name="colorSurface">@color/cb_surface</item>
+        <item name="colorOnSurface">@color/cb_text</item>
+        <item name="colorOnSurfaceVariant">@color/cb_text_muted</item>
+        <item name="colorSurfaceContainer">@color/cb_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/cb_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/cb_surface_high</item>
+        <item name="colorOutline">@color/cb_stroke</item>
+        <item name="colorOutlineVariant">@color/cb_divider</item>
+        <item name="android:colorBackground">@color/cb_black</item>
+        <item name="android:windowBackground">@color/cb_black</item>
+        <item name="android:textColorPrimary">@color/cb_text</item>
+        <item name="android:textColorSecondary">@color/cb_text_muted</item>
+        <item name="android:textColorHint">@color/cb_text_faint</item>
+        <item name="android:statusBarColor">@color/cb_transparent</item>
+        <item name="android:navigationBarColor">@color/cb_transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Collapse.BottomSheet</item>
+    </style>
+
+    <style name="ThemeOverlay.Collapse.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Collapse.BottomSheet</item>
+        <item name="android:navigationBarColor">@color/cb_surface</item>
+    </style>
+
+    <style name="Widget.Collapse.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/cb_surface</item>
+    </style>
+
+    <!-- Tipografia -->
+    <style name="TextAppearance.Collapse.Brand" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0.22</item>
+        <item name="android:textColor">@color/cb_text</item>
+    </style>
+
+    <style name="TextAppearance.Collapse.Section" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.25</item>
+        <item name="android:textColor">@color/cb_text_muted</item>
+    </style>
+
+    <style name="TextAppearance.Collapse.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/cb_text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="TextAppearance.Collapse.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/cb_text_muted</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="Widget.Collapse.BarButton" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:tint">@color/cb_text</item>
+    </style>
+
+    <style name="Widget.Collapse.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/cb_red</item>
+        <item name="hintTextColor">@color/cb_red</item>
+    </style>
+</resources>
