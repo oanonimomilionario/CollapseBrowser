@@ -51,7 +51,10 @@
     <string name="menu_new_private_tab">Nova aba privada</string>
     <string name="menu_add_bookmark">Adicionar aos favoritos</string>
     <string name="menu_remove_bookmark">Remover dos favoritos</string>
-    <string name="menu_add_shortcut">Adicionar atalho à tela inicial</string>
+    <string name="menu_add_shortcut">Fixar no início do navegador</string>
+    <string name="menu_install_app">Instalar no celular</string>
+    <string name="install_requested">Confirme para colocar \"%1$s\" na tela do celular</string>
+    <string name="install_unsupported">Seu celular não permite criar atalhos por aqui</string>
     <string name="menu_share">Compartilhar página</string>
     <string name="menu_history">Histórico</string>
     <string name="menu_bookmarks">Favoritos</string>

@@ -5,6 +5,12 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Reduzido para caber na zona segura do ícone adaptativo (66dp) -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.84"
+        android:scaleY="0.84">
     <path
         android:fillColor="#FFFFFFFF"
         android:pathData="M54,31a23,23 0 1,1 0,46a23,23 0 1,1 0,-46z" />
@@ -18,5 +24,6 @@
             android:strokeLineCap="round"
             android:strokeWidth="3"
             android:pathData="M17,54 A37,9 0 0,0 91,54" />
+    </group>
     </group>
 </vector>

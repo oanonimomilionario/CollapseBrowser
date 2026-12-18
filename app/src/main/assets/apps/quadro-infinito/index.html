@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Quadro Infinito</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1D5A3C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quadro">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="claude:search" content="Quadro Infinito é um app de quadro sem bordas que pode ser verde escolar, lousa preta ou azul, quadro branco, cortiça ou feltro: tocar num ponto mostra opções para adicionar uma foto ou um pin de papel (bilhete, caderno, ficha, kraft) com alfinetes coloridos ou fita. Os papéis podem ser girados, rasgados no formato traçado com o dedo, ligados por barbantes e ter fonte, tamanho e cor do texto editados. Tem abas de Início, Meus quadros e Arquivos secretos com senha de 4 números em teclado próprio, e idioma em português, inglês e espanhol.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,7 +149,10 @@ svg{width:22px;height:22px;flex:none}
 <section id="home">
   <header class="appbar"><div class="wrap">
     <div class="brand"><span class="logo"><i></i></span>Quadro Infinito</div>
+    <div style="display:flex;gap:8px">
+    <button class="pill" id="installBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span id="installTxt">Instalar</span></button>
     <button class="pill" id="langBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span id="langCode">PT</span></button>
+    </div>
   </div></header>
   <main class="tabs" id="tabs">
     <div class="tab wrap" id="tabStart">
@@ -1418,6 +1428,24 @@ const fallback=setTimeout(()=>{if(!store)useBackend(localBackend())},8000);
   else{clearTimeout(fallback);if(!store)useBackend(localBackend())}
 })();
 }
+</script>
+<script>
+/* ---------- Web App (PWA): instalar no celular como app (WebAPK no Chrome) ---------- */
+(()=>{
+  const local=location.hostname==='appassets.androidplatform.net';
+  if('serviceWorker' in navigator&&location.protocol==='https:'&&!local){
+    addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
+  const btn=document.getElementById('installBtn'),txt=document.getElementById('installTxt');
+  if(!btn)return;
+  const lang=(()=>{try{return localStorage.getItem('qi-lang')}catch(_){return''}})()||(navigator.language||'pt').slice(0,2);
+  const L={pt:['Instalar','App instalado!'],en:['Install','App installed!'],es:['Instalar','¡App instalada!']}[lang]||['Instalar','App instalado!'];
+  txt.textContent=L[0];
+  let ev=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false});
+  btn.onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(_){}ev=null;btn.hidden=true};
+  addEventListener('appinstalled',()=>{btn.hidden=true;const t=document.getElementById('toast');if(t){t.textContent=L[1];t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500)}});
+})();
 </script>
 </body>
 </html>

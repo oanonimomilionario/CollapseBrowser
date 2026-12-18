@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Instalar no celular: aparelho com seta para baixo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.8"
+        android:pathData="M8,2.8h8a1.8,1.8 0 0,1 1.8,1.8v14.8a1.8,1.8 0 0,1 -1.8,1.8h-8a1.8,1.8 0 0,1 -1.8,-1.8v-14.8a1.8,1.8 0 0,1 1.8,-1.8z M12,7.5v6.5 M9.2,11.4l2.8,2.8l2.8,-2.8 M10.5,17.6h3" />
+</vector>

@@ -1,0 +1,53 @@
+name: Quadro Infinito (Web App)
+
+# Publica o Quadro Infinito no GitHub Pages como Web App instalável (PWA).
+# No Chrome do Android ele vira um WebAPK: ícone próprio, abre em tela cheia e funciona offline.
+# Endereço: https://<usuario>.github.io/<repositorio>/
+#
+# Uma única vez: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'app/src/main/assets/apps/quadro-infinito/**'
+      - '.github/workflows/quadro-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: quadro-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Montar o site
+        run: |
+          mkdir -p _site
+          cp -a app/src/main/assets/apps/quadro-infinito/. _site/
+          touch _site/.nojekyll
+          ls -la _site _site/icons
+
+      - name: Configurar o Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar o site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -7,8 +7,9 @@ Navegador Android nativo (Kotlin + Android System WebView), com identidade visua
 | Área | O que existe |
 |---|---|
 | Abertura | Animação: a Terra treme, racha com energia azul, explode em pedaços e o planeta explodido voa para o lado do logotipo (pode ser desligada nas Configurações) |
+| Barra superior | Estilo Chrome/Firefox: navegando, a barra de endereço em pílula assume o topo (no lugar da marca) com os botões Início, Abas e Menu integrados; ao digitar, ocupa a barra toda. Voltar, avançar, favoritar, compartilhar e atualizar ficam na linha de ações rápidas do menu |
 | Tela inicial | Marca no topo esquerdo, campo central de pesquisa/endereço, atalhos (adicionar, editar, remover com toque longo), Meus apps, sites recentes |
-| Dock de navegação | Barra flutuante própria com ícones: voltar, avançar, início, abas e menu; o menu abre uma grade de ícones para cada página |
+| Instalar no celular | *Menu → Instalar no celular* cria um ícone na tela do Android que abre a página (ou o Quadro Infinito) direto no navegador |
 | Barra de endereço | Detecta URL × pesquisa, `https://` automático, `http://` para servidores locais (localhost, 192.168.x.x), cadeado/aviso de HTTP, estrela de favorito |
 | Navegação | Voltar, avançar, atualizar/parar, início, abas, menu; barra de progresso; redirecionamentos; tela própria de erro com "Tentar novamente" |
 | Abas | Várias abas simultâneas, cada uma com seu WebView; alternar, fechar, fechar todas; links `target="_blank"` abrem em nova aba; pop-ups automáticos bloqueados; abas restauradas ao reabrir o app |
@@ -54,6 +55,10 @@ Os apps aparecem na tela inicial e abrem como abas normais, então a navegação
 ```
 
 O **Quadro Infinito** já vem embutido (`app/src/main/assets/apps/quadro-infinito/index.html`) e é servido pelo endereço seguro `https://appassets.androidplatform.net/assets/...` (`apps/LocalApps.kt`). Para embutir outra aplicação, coloque a pasta dela em `assets/apps/` e registre o endereço no `webapps.json`. Atalho: `collapse://quadro`.
+
+### Quadro Infinito como Web App (WebAPK)
+
+A mesma pasta tem `manifest.webmanifest`, `sw.js` (funciona offline) e `icons/`. O workflow `.github/workflows/quadro-pages.yml` publica o Quadro no GitHub Pages sempre que algo nessa pasta muda. Uma única vez, ative em *Settings → Pages → Source: GitHub Actions*. Depois, abra `https://oanonimomilionario.github.io/CollapseBrowser/` no Chrome do Android e toque em **Instalar** (no app ou no menu ⋮ → *Instalar app*): o Chrome gera um WebAPK, com ícone próprio e tela cheia.
 
 Apps em desenvolvimento podem usar `http://localhost:PORTA` ou o IP da sua rede local (`http://192.168.0.10:3000`).
 

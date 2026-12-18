@@ -44,6 +44,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.ImageView
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,6 +53,9 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.animation.doOnEnd
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -177,7 +181,7 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         seedDefaultShortcuts()
         setupHome()
         setupAddressBar()
-        setupBottomBar()
+        setupToolbar()
         setupErrorView()
         setupTabsOverlay()
         startHomePlanetFloat()
@@ -284,13 +288,15 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         }
         binding.addressInput.setOnFocusChangeListener { _, hasFocus ->
             if (!hasFocus) binding.addressInput.setText(tabManager.current?.url.orEmpty())
+            // Como no Chrome: ao digitar, a pílula ocupa a barra inteira
+            val showButtons = !hasFocus
+            binding.homeButton.isVisible = showButtons && tabManager.current?.showingHome == false
+            binding.tabsButton.isVisible = showButtons
+            binding.menuButton.isVisible = showButtons
         }
-        binding.bookmarkButton.setOnClickListener { toggleBookmark() }
     }
 
-    private fun setupBottomBar() {
-        binding.backButton.setOnClickListener { handleBack() }
-        binding.forwardButton.setOnClickListener { goForward() }
+    private fun setupToolbar() {
         binding.refreshButton.setOnClickListener { refreshOrStop() }
         binding.homeButton.setOnClickListener { goHome() }
         binding.tabsButton.setOnClickListener { showTabsOverlay() }
@@ -654,18 +660,15 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
             sheet.menuGrid.addView(item.root)
         }
 
+        setupQuickActions(sheet, dialog)
+
         tile(R.drawable.ic_plus, R.string.menu_new_tab, highlight = true) { newTab(false) }
         tile(R.drawable.ic_private, R.string.menu_new_private_tab) { newTab(true) }
         tile(R.drawable.ic_tabs, R.string.menu_tabs) { showTabsOverlay() }
         val pageTab = tabManager.current?.takeIf { !it.showingHome && UrlResolver.isHttpUrl(it.url) }
         if (pageTab != null) {
-            val bookmarked = data.bookmarks.contains(pageTab.url)
-            tile(
-                if (bookmarked) R.drawable.ic_star_filled else R.drawable.ic_star,
-                if (bookmarked) R.string.menu_remove_bookmark else R.string.menu_add_bookmark
-            ) { toggleBookmark() }
+            tile(R.drawable.ic_install_mobile, R.string.menu_install_app) { installOnLauncher(pageTab) }
             tile(R.drawable.ic_pin, R.string.menu_add_shortcut) { addCurrentPageAsShortcut(pageTab) }
-            tile(R.drawable.ic_share, R.string.menu_share) { sharePage(pageTab) }
         }
         tile(R.drawable.ic_history, R.string.menu_history) {
             startActivity(LinkListActivity.intent(this, LinkListActivity.MODE_HISTORY))
@@ -688,6 +691,73 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         dialog.setContentView(sheet.root)
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.show()
+    }
+
+    /** Linha de ações rápidas no topo do menu, como no Chrome. */
+    private fun setupQuickActions(sheet: SheetMenuBinding, dialog: BottomSheetDialog) {
+        val tab = tabManager.current
+        val home = tab?.showingHome != false
+        val pageTab = tab?.takeIf { !it.showingHome && UrlResolver.isHttpUrl(it.url) }
+
+        fun bind(view: ImageButton, enabled: Boolean, action: () -> Unit) {
+            setEnabled(view, enabled)
+            view.setOnClickListener {
+                dialog.dismiss()
+                action()
+            }
+        }
+
+        bind(
+            sheet.quickBack,
+            tab != null && (!home || tab.homeOverPage || tabManager.count > 1)
+        ) { handleBack() }
+        bind(
+            sheet.quickForward,
+            tab != null && ((home && tab.homeOverPage) || (!home && tab.webView.canGoForward()))
+        ) { goForward() }
+
+        val bookmarked = pageTab != null && data.bookmarks.contains(pageTab.url)
+        sheet.quickBookmark.setImageResource(if (bookmarked) R.drawable.ic_star_filled else R.drawable.ic_star)
+        sheet.quickBookmark.contentDescription =
+            getString(if (bookmarked) R.string.menu_remove_bookmark else R.string.menu_add_bookmark)
+        if (bookmarked) tint(sheet.quickBookmark, R.color.cb_accent)
+        bind(sheet.quickBookmark, pageTab != null) { toggleBookmark() }
+        bind(sheet.quickShare, pageTab != null) { pageTab?.let { sharePage(it) } }
+
+        val loading = tab?.isLoading == true && !home
+        sheet.quickRefresh.setImageResource(if (loading) R.drawable.ic_close else R.drawable.ic_refresh)
+        sheet.quickRefresh.contentDescription =
+            getString(if (loading) R.string.action_stop else R.string.action_refresh)
+        bind(sheet.quickRefresh, !home) { refreshOrStop() }
+    }
+
+    /**
+     * "Instalar no celular": cria um ícone na tela do Android que abre a página
+     * (ou o app embutido, como o Quadro Infinito) direto no Collapse Browser.
+     */
+    private fun installOnLauncher(tab: BrowserTab) {
+        if (!ShortcutManagerCompat.isRequestPinShortcutSupported(this)) {
+            toast(R.string.install_unsupported)
+            return
+        }
+        val url = tab.url
+        val localApp = apps.all().firstOrNull { it.url == url }
+        val label = (localApp?.name ?: tab.title.ifBlank { UrlResolver.hostOf(url) }).take(40)
+        val icon = when {
+            localApp?.id == "quadro-infinito" -> IconCompat.createWithResource(this, R.drawable.ic_app_quadro)
+            tab.webView.favicon != null -> IconCompat.createWithBitmap(tab.webView.favicon)
+            else -> IconCompat.createWithResource(this, R.mipmap.ic_launcher)
+        }
+        val shortcut = ShortcutInfoCompat.Builder(this, "site-" + url.hashCode())
+            .setShortLabel(label)
+            .setIcon(icon)
+            .setIntent(openUrlIntent(this, url, newTab = true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            .build()
+        if (ShortcutManagerCompat.requestPinShortcut(this, shortcut, null)) {
+            toast(getString(R.string.install_requested, label))
+        } else {
+            toast(R.string.install_unsupported)
+        }
     }
 
     private fun toggleBookmark() {
@@ -815,6 +885,21 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
 
     private fun buildIntroFlight(planet: PlanetView): Animator {
         val target = binding.brandPlanet
+        if (!binding.brandGroup.isVisible || target.width == 0) {
+            // Abrindo direto numa página: a marca não está no topo, então o planeta só some.
+            return AnimatorSet().apply {
+                playTogether(
+                    ObjectAnimator.ofFloat(planet, View.SCALE_X, 1f, 0.2f),
+                    ObjectAnimator.ofFloat(planet, View.SCALE_Y, 1f, 0.2f),
+                    ObjectAnimator.ofFloat(planet, View.ALPHA, 1f, 0f),
+                    ObjectAnimator.ofFloat(binding.introBackdrop, View.ALPHA, 1f, 0f),
+                    ObjectAnimator.ofFloat(binding.introTitle, View.ALPHA, 1f, 0f)
+                )
+                duration = 500
+                startDelay = 200
+                interpolator = AccelerateDecelerateInterpolator()
+            }
+        }
         val targetPos = IntArray(2)
         val overlayPos = IntArray(2)
         target.getLocationInWindow(targetPos)
@@ -934,7 +1019,11 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         val home = tab.showingHome
 
         binding.home.root.isVisible = home
+        // Tela inicial: marca no topo esquerdo. Navegando: a barra de endereço assume o topo.
+        binding.brandGroup.isVisible = home
+        binding.brandSpacer.isVisible = home
         binding.addressBar.isVisible = !home
+        binding.homeButton.isVisible = !home && !binding.addressInput.hasFocus()
         binding.webContainer.visibility = if (home) View.INVISIBLE else View.VISIBLE
 
         val error = tab.error
@@ -951,25 +1040,15 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         binding.securityIcon.contentDescription =
             getString(if (secure) R.string.security_secure else R.string.security_insecure)
 
-        val bookmarked = UrlResolver.isHttpUrl(tab.url) && data.bookmarks.contains(tab.url)
-        binding.bookmarkButton.setImageResource(if (bookmarked) R.drawable.ic_star_filled else R.drawable.ic_star)
-        tint(binding.bookmarkButton, if (bookmarked) R.color.cb_accent else R.color.cb_text_muted)
-
-        binding.homeButton.isSelected = home
-        setEnabled(binding.backButton, !home || tab.homeOverPage || tabManager.count > 1)
-        setEnabled(
-            binding.forwardButton,
-            (home && tab.homeOverPage) || (!home && tab.webView.canGoForward())
-        )
         setEnabled(binding.refreshButton, !home)
         binding.refreshButton.setImageResource(if (tab.isLoading && !home) R.drawable.ic_close else R.drawable.ic_refresh)
         binding.refreshButton.contentDescription =
             getString(if (tab.isLoading) R.string.action_stop else R.string.action_refresh)
 
         binding.tabsCount.text = if (tabManager.count > 99) "∞" else tabManager.count.toString()
-        binding.privateBadge.isVisible = tab.isPrivate
+        binding.privateBadge.isVisible = tab.isPrivate && home
         binding.addressBar.setBackgroundResource(
-            if (tab.isPrivate) R.drawable.bg_field_private else R.drawable.bg_field
+            if (tab.isPrivate) R.drawable.bg_omnibox_private else R.drawable.bg_omnibox
         )
         updateProgress(tab)
     }
@@ -1306,7 +1385,6 @@ class MainActivity : BaseActivity(), BrowserCallbacks {
         val opened = tabManager.newTab(isPrivate = isPrivate, url = url, select = false)
         updateUi()
         Snackbar.make(binding.browserRoot, R.string.ctx_opened_background, Snackbar.LENGTH_LONG)
-            .setAnchorView(binding.bottomBar)
             .setAction(R.string.ctx_view) {
                 tabManager.select(opened)
                 showCurrentTab()
